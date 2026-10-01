@@ -1,0 +1,1 @@
+var e=wp.domReady,t=wp.hooks.addFilter;t(`blocks.registerBlockType`,`interdecorb2b/force-acf-edit-mode-default`,(e,t)=>(t&&t.startsWith(`acf/`)&&e.attributes&&e.attributes.mode&&(e.attributes.mode.default=`edit`),e)),t(`blocks.getBlockAttributes`,`interdecorb2b/force-acf-edit-mode`,(e,t)=>t.name&&t.name.startsWith(`acf/`)?{...e,mode:`edit`}:e),e(()=>{});

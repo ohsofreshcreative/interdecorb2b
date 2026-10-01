@@ -10,8 +10,13 @@ global $product;
 
 	<figure class="woocommerce-product-figure relative !mb-0 mr-4 flex-shrink-0">
 		<a href="{{ get_permalink() }}">
-			<img src="{{ get_the_post_thumbnail_url($product->get_id(), '') }}"
-				alt="{{ get_the_title() }}" class="img-xs max-h-52 !max-w-30 !object-cover aspect-square" />
+			@if (get_the_post_thumbnail_url($product->get_id(), ''))
+				<img src="{{ get_the_post_thumbnail_url($product->get_id(), '') }}"
+					alt="{{ get_the_title() }}" class="img-xs max-h-52 !max-w-30 !object-cover aspect-square" />
+			@else
+				<img src="{{ wc_placeholder_img_src() }}"
+					alt="{{ get_the_title() }}" class="img-xs max-h-52 !max-w-30 !object-cover aspect-square placeholder-wp opacity-60" />
+			@endif
 		</a>
 	</figure>
 

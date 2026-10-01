@@ -29,6 +29,12 @@
 			@yield('content')
 		</main>
 
+		@elseif (function_exists('is_order_received_page') && is_order_received_page())
+
+		<main class="main c-main -menu-mt">
+			@yield('content')
+		</main>
+
 		@elseif (function_exists('is_product') && is_product())
 
 		<main id="main" class="main -menu-mt">

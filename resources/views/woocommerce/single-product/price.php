@@ -21,6 +21,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 global $product;
 
+// Ukryj cenę dla produktów konfigurowalnych – mają własny wyświetlacz ceny
+if (function_exists('get_field') && get_field('is_configurator', $product->get_id())) {
+    return;
+}
+
 ?>
 <div class="border-t border-dashed border-primary pt-8 mt-8" >
 	<p class="">Cena:</p>

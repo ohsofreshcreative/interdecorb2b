@@ -67,6 +67,162 @@ document.addEventListener('alpine:init', () => {
         });
     },
   }));
+
+  // ---- Konfigurator produktów złożonych ----
+  Alpine.data('productConfigurator', (optionsData, basePrice = 0, productId = 0, previewAjaxUrl = '', previewNonce = '') => ({
+    options: optionsData,
+    basePrice: parseFloat(basePrice) || 0,
+    productId,
+    previewAjaxUrl,
+    previewNonce,
+    selected: {},    // { option_index: value_key } – dla product_select
+    dimensions: {},  // { option_index: number }    – dla dimension (indeks, nie klucz ACF – patrz configJson)
+    errors: {},      // { option_index: message }
+    isSubmitting: false,
+    previewComponents: [], // realny skład wyliczony przez PHP (AJAX) – nie licz tego "na oko" w JS
+    previewTimer: null,
+
+    get hasErrors() {
+      return Object.keys(this.errors).length > 0;
+    },
+
+    /** Suma dopłat z aktualnie wybranych opcji */
+    get totalPriceModifier() {
+      return this.options.reduce((sum, opt, index) => {
+        if (opt.type === 'product_select') {
+          const selectedValue = this.selected[index];
+          if (!selectedValue) return sum;
+          const selectedKey = selectedValue.includes('::') ? selectedValue.split('::')[1] : selectedValue;
+          const val = (opt.values || []).find((v) => v.key === selectedKey);
+          return sum + (val?.priceAdd || 0);
+        }
+
+        if (opt.type === 'dimension' && opt.priceStep > 0 && opt.priceAdd) {
+          const val = parseFloat(this.dimensions[index]);
+          if (!val || isNaN(val)) return sum;
+          return sum + Math.floor(val / opt.priceStep) * opt.priceAdd;
+        }
+
+        return sum;
+      }, 0);
+    },
+
+    /** Cena finalna wyświetlana na stronie */
+    get totalPrice() {
+      return this.basePrice + this.totalPriceModifier;
+    },
+
+    formatPrice(amount) {
+      return new Intl.NumberFormat('pl-PL', {
+        style: 'currency',
+        currency: 'PLN',
+        minimumFractionDigits: 2,
+      }).format(amount);
+    },
+
+    /**
+     * JSON wysyłany do PHP jako configurator_config.
+     * Uwaga: `dimensions`/`selected` w stanie Alpine są trzymane po indeksie pola (zawsze unikalnym
+     * w DOM), a dopiero tutaj mapowane na "klucz" z ACF – tak dwa pola nigdy nie nadpisują się
+     * nawzajem podczas wpisywania, nawet jeśli admin przez pomyłkę ustawi w ACF ten sam klucz.
+     */
+    get configJson() {
+      const cleanedSelected = {};
+      const cleanedDimensions = {};
+
+      this.options.forEach((opt, index) => {
+        if (opt.type === 'dimension') {
+          cleanedDimensions[opt.key] = this.dimensions[index];
+          return;
+        }
+
+        const value = this.selected[index];
+        if (value && typeof value === 'string' && value.includes('::')) {
+          cleanedSelected[opt.key] = value.split('::')[1];
+        } else {
+          cleanedSelected[opt.key] = value;
+        }
+      });
+
+      return JSON.stringify({
+        options: cleanedSelected,
+        dimensions: cleanedDimensions,
+      });
+    },
+
+    initOptions() {
+      this.options.forEach((opt, index) => {
+        if (opt.type === 'dimension') {
+          this.dimensions[index] = '';
+        } else if (opt.type === 'product_select') {
+          this.selected[index] = '';
+        } else if (opt.type === 'constant_product') {
+          this.selected[index] = 'constant';
+        }
+      });
+
+      this.$watch('configJson', () => this.fetchPreview());
+      this.fetchPreview();
+    },
+
+    /**
+     * Pobiera realny skład (produkty + ilości) z serwera – liczony dokładnie tą samą metodą
+     * PHP (enrichConfig + buildComponents), co dodanie do koszyka. Żadnych wzorów "na oko" w JS,
+     * żeby podgląd nigdy nie rozjechał się z tym, co faktycznie trafi do zamówienia.
+     */
+    fetchPreview() {
+      if (!this.previewAjaxUrl || !this.productId) return;
+
+      clearTimeout(this.previewTimer);
+      this.previewTimer = setTimeout(() => {
+        const body = new URLSearchParams();
+        body.set('action', 'configurator_preview');
+        body.set('nonce', this.previewNonce);
+        body.set('product_id', this.productId);
+        body.set('config', this.configJson);
+
+        fetch(this.previewAjaxUrl, { method: 'POST', body })
+          .then((r) => r.json())
+          .then((data) => {
+            this.previewComponents = (data && data.success && data.data && data.data.components) || [];
+          })
+          .catch(() => {
+            this.previewComponents = [];
+          });
+      }, 300);
+    },
+
+    validate() {
+      this.errors = {};
+
+      this.options.forEach((opt, index) => {
+        if (!opt.required) return;
+
+        if (opt.type === 'dimension') {
+          const val = parseFloat(this.dimensions[index]);
+          if (!val || isNaN(val)) {
+            this.errors[index] = `Podaj ${opt.label}`;
+          } else if (opt.min !== null && val < opt.min) {
+            this.errors[index] = `Min. ${opt.min} ${opt.unit}`;
+          } else if (opt.max !== null && val > opt.max) {
+            this.errors[index] = `Max. ${opt.max} ${opt.unit}`;
+          }
+        }
+
+        if (opt.type === 'product_select' && !this.selected[index]) {
+          this.errors[index] = `Wybierz ${opt.label}`;
+        }
+      });
+
+      return Object.keys(this.errors).length === 0;
+    },
+
+    handleSubmit(form) {
+      if (!this.validate()) return;
+      this.isSubmitting = true;
+      form.submit();
+    },
+  }));
 });
 
 // Uruchom Alpine.js (tylko raz!)

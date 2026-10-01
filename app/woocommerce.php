@@ -2,6 +2,105 @@
 
 namespace App;
 
+use App\WooCommerce\Configurator;
+
+// Inicjalizacja konfiguratora produktów złożonych
+add_action('init', function () {
+    (new Configurator())->init();
+});
+
+// Auto-generowanie klucza z etykiety w ACF (panel admina, edycja produktu)
+add_action('admin_footer', function () {
+    $screen = get_current_screen();
+    if (! $screen || $screen->post_type !== 'product') {
+        return;
+    }
+    ?>
+    <style>
+    .cfg-hidden-field { display: none !important; }
+    </style>
+    <script>
+    jQuery(document).ready(function ($) {
+        function slugify(text) {
+            var map = {ą:'a',ć:'c',ę:'e',ł:'l',ń:'n',ó:'o',ś:'s',ź:'z',ż:'z'};
+            return (text || '').toLowerCase()
+                .replace(/[ąćęłńóśźż]/g, function(m){ return map[m] || m; })
+                .replace(/[^a-z0-9]+/g, '_')
+                .replace(/^_+|_+$/g, '');
+        }
+
+        // Dokłada sufiks _2, _3... jeśli dany slug jest już użyty przez sąsiedni wiersz
+        // (np. po zduplikowaniu wiersza w repeaterze, gdzie klucz kopiuje się razem z resztą pól)
+        function uniqueSlug(base, usedSlugs) {
+            if (!base) return base;
+            var slug = base, i = 2;
+            while (usedSlugs.indexOf(slug) !== -1) {
+                slug = base + '_' + i;
+                i++;
+            }
+            return slug;
+        }
+
+        // Przelicza klucz danego wiersza na bazie etykiety, pilnując unikalności względem rodzeństwa
+        function regenerateRowKey($row, $keyInput, labelValue, keySelector) {
+            if (!$keyInput.length) return;
+            var base = slugify(labelValue);
+            if (!base) {
+                $keyInput.val('');
+                return;
+            }
+            var used = [];
+            $row.siblings('.acf-row').each(function () {
+                var $k = $(this).find(keySelector);
+                if ($k.length && $k.val()) used.push($k.val());
+            });
+            $keyInput.val(uniqueSlug(base, used));
+        }
+
+        // Klucz opcji (zewnętrzny repeater) ← z Etykiety
+        function syncOptionKey($row) {
+            var keySelector = '> .acf-fields > [data-name="key"] input[type="text"]';
+            var $label = $row.find('> .acf-fields > [data-name="label"] input[type="text"]');
+            var $key   = $row.find(keySelector);
+            if (!$label.length || !$key.length) return;
+            regenerateRowKey($row, $key, $label.val(), keySelector);
+        }
+
+        $(document).on('input', '[data-name="configurator_options"] > .acf-input [data-name="label"] input[type="text"]', function () {
+            syncOptionKey($(this).closest('.acf-row'));
+        });
+
+        // Klucz wartości (wewnętrzny repeater values) ← z Etykiety wartości
+        function syncValueKey($row) {
+            var keySelector = '[data-name="value_key"] input[type="text"]';
+            var $label = $row.find('[data-name="value_label"] input[type="text"]');
+            var $key   = $row.find(keySelector);
+            if (!$label.length || !$key.length) return;
+            regenerateRowKey($row, $key, $label.val(), keySelector);
+        }
+
+        $(document).on('input', '[data-name="values"] [data-name="value_label"] input[type="text"]', function () {
+            syncValueKey($(this).closest('.acf-row'));
+        });
+
+        // Po zduplikowaniu wiersza (ACF kopiuje też ukryty klucz) – od razu przelicz klucz na nowo,
+        // żeby dwa wiersze nigdy nie współdzieliły tej samej zmiennej na froncie.
+        if (typeof acf !== 'undefined' && acf.addAction) {
+            acf.addAction('append', function ($el) {
+                if (!$el || !$el.hasClass || !$el.hasClass('acf-row')) return;
+
+                if ($el.closest('[data-name="values"]').length) {
+                    syncValueKey($el);
+                } else if ($el.closest('[data-name="configurator_options"]').length) {
+                    syncOptionKey($el);
+                }
+            });
+        }
+    });
+    </script>
+    <?php
+});
+
 /**
  * Dodaje nową pozycję "Zamów ponownie" do menu "Moje konto" w WooCommerce.
  */
