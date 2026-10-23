@@ -3,11 +3,16 @@
 namespace App;
 
 use App\WooCommerce\Configurator;
+use App\WooCommerce\WaproDefinitions;
 
 // Inicjalizacja konfiguratora produktów złożonych
 add_action('init', function () {
     (new Configurator())->init();
 });
+
+// Eksport definicji (składu wyrobu) do WAPRO – REST API + CSV w panelu zamówienia.
+// Rejestrowane poza "init", bo rest_api_init / admin_post_* muszą być podpięte wcześniej.
+(new WaproDefinitions())->init();
 
 // Auto-generowanie klucza z etykiety w ACF (panel admina, edycja produktu)
 add_action('admin_footer', function () {
