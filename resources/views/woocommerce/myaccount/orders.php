@@ -20,6 +20,8 @@
 
 defined('ABSPATH') || exit;
 
+$wp_button_class = isset($wp_button_class) ? $wp_button_class : (wc_wp_theme_get_element_class_name('button') ? ' ' . wc_wp_theme_get_element_class_name('button') : '');
+
 do_action('woocommerce_before_account_orders', $has_orders); ?>
 
 <?php if ($has_orders) : ?>

@@ -46,15 +46,17 @@ if (! defined('ABSPATH')) {
 					'limit'    => 5, // Ilość zamówień do wyświetlenia
 					'orderby'  => 'date',
 					'order'    => 'DESC',
+					'paginate' => true, // zwraca obiekt z ->orders i ->max_num_pages, którego oczekuje orders.php
 				)));
 
-				if ($customer_orders) {
+				if (! empty($customer_orders->orders)) {
 					wc_get_template(
 						'myaccount/orders.php',
 						array(
 							'current_page'    => 1,
 							'customer_orders' => $customer_orders,
-							'has_orders'      => count($customer_orders) > 0,
+							'has_orders'      => true,
+							'wp_button_class' => wc_wp_theme_get_element_class_name('button') ? ' ' . wc_wp_theme_get_element_class_name('button') : '',
 						)
 					);
 				} else {
