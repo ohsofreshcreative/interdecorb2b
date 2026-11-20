@@ -42,6 +42,33 @@ class Products extends Block
 			->addGroup('g_products', ['label' => ''])
 			->addText('shortcode', ['label' => 'Produkty'])
 			->endGroup()
+			->addTaxonomy('featured_cat', [
+				'label' => 'Kategoria wyróżnionych',
+				'instructions' => 'Jeśli ustawiona, blok pokazuje tylko produkty z tej kategorii (bez paginacji). Puste = globalna lista sklepu.',
+				'taxonomy' => 'product_cat',
+				'field_type' => 'select',
+				'allow_null' => 1,
+				'return_format' => 'id',
+				'add_term' => 0,
+				'save_terms' => 0,
+				'load_terms' => 0,
+			])
+			->addNumber('featured_count', [
+				'label' => 'Liczba wyróżnionych produktów',
+				'default_value' => 12,
+				'min' => 1,
+			])
+			->addTaxonomy('all_cat', [
+				'label' => 'Kategoria "Wszystkie"',
+				'instructions' => 'Kategoria, do której prowadzi link "Wszystkie" oraz paginacja. Puste = strona sklepu.',
+				'taxonomy' => 'product_cat',
+				'field_type' => 'select',
+				'allow_null' => 1,
+				'return_format' => 'id',
+				'add_term' => 0,
+				'save_terms' => 0,
+				'load_terms' => 0,
+			])
 
 			/*--- USTAWIENIA BLOKU ---*/
 
@@ -105,6 +132,9 @@ class Products extends Block
 	{
 		return [
 			'g_products' => get_field('g_products'),
+			'featured_cat' => get_field('featured_cat'),
+			'featured_count' => get_field('featured_count') ?: 12,
+			'all_cat' => get_field('all_cat'),
 			'section_id' => get_field('section_id'),
 			'section_class' => get_field('section_class'),
 			'nolist' => get_field('nolist'),

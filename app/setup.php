@@ -405,12 +405,17 @@ function filter_product_archive_handler() {
 
     $category_slug = isset($_POST['category']) ? sanitize_text_field($_POST['category']) : 'all';
     $paged = isset($_POST['page']) ? absint($_POST['page']) : 1;
+    $search = isset($_POST['s']) ? sanitize_text_field(wp_unslash($_POST['s'])) : '';
 
     $args = [
         'post_type'      => 'product',
         'posts_per_page' => wc_get_default_products_per_row() * wc_get_default_product_rows_per_page(),
         'paged'          => $paged,
     ];
+
+    if ($search !== '') {
+        $args['s'] = $search;
+    }
 
     if ($category_slug !== 'all') {
         $args['tax_query'] = [

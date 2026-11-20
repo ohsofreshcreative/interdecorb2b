@@ -15,8 +15,10 @@ const archiveFilter = {
         
         // --- POCZĄTEK ZMIANY ---
         // Uproszczona logika, która teraz zadziała z nowym formatem linków
+        // Obsługa obu formatów: ?paged=2 (AJAX) oraz /page/2/ (pierwsze wczytanie strony)
         const url = new URL(paginationLink.href);
-        const page = url.searchParams.get('paged') || 1;
+        const prettyMatch = url.pathname.match(/\/page\/(\d+)\/?/);
+        const page = url.searchParams.get('paged') || (prettyMatch ? prettyMatch[1] : 1);
         // --- KONIEC ZMIANY ---
 
         const activeCategory = this.container.dataset.currentCategory || 'all';
@@ -56,6 +58,7 @@ const archiveFilter = {
     data.append('nonce', nonce);
     data.append('category', category);
     data.append('page', page);
+    data.append('s', this.container.dataset.search || '');
 
     this.container.style.opacity = '0.5';
 
@@ -67,6 +70,7 @@ const archiveFilter = {
           const newContainer = document.querySelector('#ajax-product-archive');
           if(newContainer) {
             newContainer.dataset.currentCategory = category;
+            newContainer.dataset.search = this.container.dataset.search || '';
           }
           const headerOffset = 120; // Wysokość Twojego paska menu w pikselach
           const elementPosition = this.container.getBoundingClientRect().top;

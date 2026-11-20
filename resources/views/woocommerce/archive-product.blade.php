@@ -6,11 +6,19 @@
     do_action('woocommerce_before_main_content');
   @endphp
 
-  <header data-gsap-anim="section" class="woocommerce-products-header c-main">
-    @if (apply_filters('woocommerce_show_page_title', true))
-      <h1 data-gsap-element="header" class="woocommerce-products-header__title page-title mt-10 mb-6">{!! woocommerce_page_title(false) !!}</h1>
-    @endif
-  </header>
+  @if (is_search())
+    <header data-gsap-anim="section" class="woocommerce-products-header c-main pt-16 lg:pt-24">
+      <h3 data-gsap-element="header" class="woocommerce-products-header__title page-title mt-10 mb-6">
+        Wyniki wyszukiwania: „{{ get_search_query() }}”
+      </h3>
+    </header>
+  @else
+    <header data-gsap-anim="section" class="woocommerce-products-header c-main">
+      @if (apply_filters('woocommerce_show_page_title', true))
+        <h3 data-gsap-element="header" class="woocommerce-products-header__title page-title mt-10 mb-6">{!! woocommerce_page_title(false) !!}</h3>
+      @endif
+    </header>
+  @endif
 
   <div class="c-main">
     <div class="grid grid-cols-1 lg:grid-cols-4 gap-8 lg:gap-12">
@@ -41,6 +49,7 @@
         data-nonce="{{ wp_create_nonce('product_archive_nonce') }}"
         data-ajax-url="{{ admin_url('admin-ajax.php') }}"
         data-current-category="{{ get_query_var('product_cat') ?: 'all' }}"
+        data-search="{{ is_search() ? get_search_query() : '' }}"
       >
         <section data-gsap-anim="section">
           <div class="">
