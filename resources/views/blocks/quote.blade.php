@@ -1,3 +1,6 @@
+@if ($block->preview)
+	@include('blocks.previews.preview-quote')
+@else
 @php
 $sectionClass = '';
 $sectionClass .= $flip ? ' order-flip' : '';
@@ -33,3 +36,4 @@ $sectionClass .= ' ' . $background;
 	</div>
 	<img class="__bg absolute -top-22 right-1/12 w-44 pointer-events-none" src="/wp-content/uploads/2025/12/sign_small.svg" />
 </section>
+@endif

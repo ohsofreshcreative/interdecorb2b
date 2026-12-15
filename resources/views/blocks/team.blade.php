@@ -1,3 +1,6 @@
+@if ($block->preview)
+	@include('blocks.previews.preview-team')
+@else
 @php
 $sectionClass = '';
 $sectionClass .= $flip ? ' order-flip' : '';
@@ -78,3 +81,4 @@ $sectionClass .= ' ' . $background;
 	<img data-gsap-element="bg" class="__bg absolute -bottom-10 -left-10 pointer-events-none" src="{{ $g_team['image']['url'] }}" />
 	@endif
 </section>
+@endif

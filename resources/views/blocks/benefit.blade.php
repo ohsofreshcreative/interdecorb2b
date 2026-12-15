@@ -1,3 +1,6 @@
+@if ($block->preview)
+	@include('blocks.previews.preview-benefit')
+@else
 @php
 $sectionClass = '';
 $sectionClass .= $flip ? ' order-flip' : '';
@@ -69,3 +72,4 @@ $sectionClass .= $secondarybg ? ' section-secondary' : '';
 		</div>
 	</div>
 </section>
+@endif

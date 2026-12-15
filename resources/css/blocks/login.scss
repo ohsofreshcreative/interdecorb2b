@@ -14,7 +14,7 @@
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	padding: 96px 16px;
+	padding: 40px 16px;
 	overflow: hidden;
 	background:
 		radial-gradient(ellipse 60% 45% at 50% 0%, rgba(var(--primary), 0.14), transparent 70%),
@@ -70,12 +70,12 @@
 	display: flex;
 	flex-direction: column;
 	align-items: center;
-	gap: 72px;
+	gap: 40px;
 }
 
 .p-login__logo {
 	display: block;
-	width: 450px;
+	width: 320px;
 	max-width: 80%;
 	filter: drop-shadow(0 0 28px rgba(var(--primary), 0.25));
 }
@@ -99,20 +99,20 @@
 	display: flex;
 	flex-direction: column;
 	align-items: center;
-	gap: 32px;
+	gap: 20px;
 }
 
 .p-login__title {
 	margin: 0 !important;
 	font-family: var(--header) !important;
 	font-weight: 400 !important;
-	font-size: 36px !important;
-	line-height: 42px !important;
+	font-size: 30px !important;
+	line-height: 36px !important;
 	letter-spacing: -0.36px;
 	text-align: center;
 	color: #fff !important;
 	position: relative;
-	padding-bottom: 20px;
+	padding-bottom: 14px;
 }
 
 .p-login__title::after {
@@ -131,8 +131,8 @@
 	width: 100%;
 	display: flex;
 	flex-direction: column;
-	gap: 24px;
-	padding: 40px;
+	gap: 16px;
+	padding: 28px 32px;
 	background: rgba(var(--s-700), 0.85);
 	border: 1px solid rgba(255, 255, 255, 0.85);
 	box-shadow:
@@ -192,7 +192,7 @@
 .p-login__field input[type='text'],
 .p-login__field input[type='password'] {
 	width: 100%;
-	height: 56px;
+	height: 48px;
 	padding: 0 16px;
 	background: #fff;
 	border: 1px solid rgb(var(--primary));
@@ -219,7 +219,7 @@
 }
 
 .p-login__submit {
-	padding: 24px 40px;
+	padding: 18px 32px;
 	border-radius: 8px;
 	font-weight: 600;
 	font-size: 16px;
@@ -238,7 +238,7 @@
 }
 
 .p-login__lost {
-	font-size: 18px;
+	font-size: 16px;
 	line-height: 24px;
 	color: #fff;
 	text-decoration: none;
@@ -267,7 +267,7 @@
 
 .p-login__note {
 	margin: 0;
-	font-size: 18px;
+	font-size: 16px;
 	line-height: 24px;
 	text-align: center;
 	color: #fff;

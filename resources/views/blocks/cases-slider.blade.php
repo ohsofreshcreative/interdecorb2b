@@ -1,3 +1,6 @@
+@if ($block->preview)
+	@include('blocks.previews.preview-cases-slider')
+@else
 @php
 // --- Zmienne dla sekcji ---
 $sectionClass = '';
@@ -90,3 +93,4 @@ $background_image_url = $background_field['url'];
 	@endif
 
 </section>
+@endif

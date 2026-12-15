@@ -1,3 +1,6 @@
+@if ($block->preview)
+	@include('blocks.previews.preview-home-about')
+@else
 @php
 $sectionClass = '';
 $sectionClass .= $flip ? ' order-flip' : '';
@@ -55,3 +58,4 @@ $sectionId = $block->data['id'] ?? null;
 	</div>
 
 </section>
+@endif

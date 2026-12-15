@@ -192,7 +192,7 @@ class ConfiguratorFields extends Field
                         'label'         => 'Produkt WooCommerce',
                         'post_type'     => ['product'],
                         'return_format' => 'id',
-                        'required'      => 1,
+                        'required'      => 0,
                         'wrapper'       => ['width' => '25'],
                     ])
                     ->addNumber('value_qty', [

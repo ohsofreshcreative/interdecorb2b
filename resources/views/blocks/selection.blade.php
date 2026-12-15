@@ -1,3 +1,6 @@
+@if ($block->preview)
+	@include('blocks.previews.preview-selection')
+@else
 @php
 $sectionClass = '';
 $sectionClass .= $flip ? ' order-flip' : '';
@@ -54,3 +57,4 @@ $products_query = new WP_Query($args);
         @endif
     </div>
 </section>
+@endif

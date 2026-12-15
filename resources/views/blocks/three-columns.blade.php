@@ -1,3 +1,6 @@
+@if ($block->preview)
+	@include('blocks.previews.preview-three-columns')
+@else
 @php
 $sectionClass = '';
 $sectionClass .= $flip ? ' order-flip' : '';
@@ -44,3 +47,4 @@ $sectionClass .= $darkbg ? ' section-dark' : '';
 		</div>
 	</div>
 </section>
+@endif

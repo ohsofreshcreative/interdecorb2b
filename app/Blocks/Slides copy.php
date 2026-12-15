@@ -26,15 +26,6 @@ class Slides extends Block
 
 		$slides
 			->setLocation('block', '==', 'acf/slides') // ważne!
-			->addText('block-title', [
-				'label' => 'Tytuł',
-				'required' => 0,
-			])
-			->addAccordion('accordion1', [
-				'label' => 'Slider - Kafelki',
-				'open' => false,
-				'multi_expand' => true,
-			])
 			/*--- FIELDS ---*/
 			->addTab('Treści', ['placement' => 'top'])
 			->addGroup('g_slides', ['label' => ''])

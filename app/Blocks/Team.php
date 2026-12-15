@@ -28,15 +28,6 @@ class Team extends Block
 
 		$team
 			->setLocation('block', '==', 'acf/team')
-			->addText('block-title', [
-				'label' => 'Tytuł',
-				'required' => 0,
-			])
-			->addAccordion('accordion1', [
-				'label' => 'Nasz zespół',
-				'open' => false,
-				'multi_expand' => true,
-			])
 			/*--- FIELDS ---*/
 			->addTab('Treści', ['placement' => 'top'])
 			->addGroup('g_team', ['label' => ''])

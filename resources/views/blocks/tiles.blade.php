@@ -1,3 +1,6 @@
+@if ($block->preview)
+	@include('blocks.previews.preview-tiles')
+@else
 @php
 $sectionClass = '';
 $sectionClass .= $flip ? ' order-flip' : '';
@@ -69,3 +72,4 @@ $sectionClass .= ' ' . $background;
 	<img data-gsap-element="bg" class="__bg absolute w-[500px] -left-20 top-20 pointer-events-none" src="{{ $g_tiles['bg1']['url'] }}" />
 	<img data-gsap-element="bg" class="__bg absolute w-[400px] top-1/2 -translate-y-1/2 -right-20 pointer-events-none" src="{{ $g_tiles['bg2']['url'] }}" />
 </section>
+@endif

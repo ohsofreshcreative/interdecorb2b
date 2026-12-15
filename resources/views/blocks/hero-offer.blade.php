@@ -1,3 +1,6 @@
+@if ($block->preview)
+	@include('blocks.previews.preview-hero-offer')
+@else
 @php
 $sectionClass = '';
 $sectionClass .= $flip ? ' order-flip' : '';
@@ -54,3 +57,4 @@ $sectionClass .= $brandbg ? ' section-brand' : '';
 	</div>
 
 </section>
+@endif

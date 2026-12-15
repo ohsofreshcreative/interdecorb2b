@@ -26,15 +26,6 @@ class HeroCat extends Block
 
 		$hero_cat
 			->setLocation('block', '==', 'acf/hero-cat') // ważne!
-			->addText('block-title', [
-				'label' => 'Tytuł',
-				'required' => 0,
-			])
-			->addAccordion('accordion1', [
-				'label' => 'Hero - Kategoria',
-				'open' => false,
-				'multi_expand' => true,
-			])
 			->addTab('Treść', ['placement' => 'top'])
 			->addGroup('g_herocat', ['label' => 'Hero - Pojedyncza oferta'])
 			->addImage('bg', [

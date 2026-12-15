@@ -1,3 +1,6 @@
+@if ($block->preview)
+	@include('blocks.previews.preview-twocolumns')
+@else
 @php
 $sectionClass = '';
 $sectionClass .= $flip ? ' order-flip' : '';
@@ -30,3 +33,4 @@ $sectionClass .= $flip ? ' order-flip' : '';
 	</div>
 
 </section>
+@endif

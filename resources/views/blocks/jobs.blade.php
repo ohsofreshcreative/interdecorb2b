@@ -1,3 +1,6 @@
+@if ($block->preview)
+	@include('blocks.previews.preview-jobs')
+@else
 @php
 $sectionClass = '';
 $sectionClass .= $flip ? ' order-flip' : '';
@@ -45,3 +48,4 @@ if (!empty($background) && $background !== 'none') {
         </div>
     </div>
 </section>
+@endif

@@ -1,3 +1,6 @@
+@if ($block->preview)
+	@include('blocks.previews.preview-video')
+@else
 @php
 $sectionClass = '';
 $sectionClass .= $flip ? ' order-flip' : '';
@@ -54,3 +57,4 @@ $customClass = $block->data['className'] ?? '';
 });
 
 </script>
+@endif

@@ -1,3 +1,6 @@
+@if ($block->preview)
+	@include('blocks.previews.preview-contact')
+@else
 @php
 $sectionClass = '';
 @endphp
@@ -47,3 +50,4 @@ $sectionClass = '';
 	</div>
 
 </section>
+@endif

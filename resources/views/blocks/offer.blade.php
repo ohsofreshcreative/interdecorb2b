@@ -1,3 +1,6 @@
+@if ($block->preview)
+	@include('blocks.previews.preview-offer')
+@else
 @php
 $sectionClass = '';
 $sectionClass .= $flip ? ' order-flip' : '';
@@ -62,3 +65,4 @@ $sectionClass .= ' ' . $background;
 	<img data-gsap-element="bg" class="__bg absolute -right-30 -bottom-40 pointer-events-none" src="{{ $g_offer['image2']['url'] }}" />
 	@endif
 </section>
+@endif

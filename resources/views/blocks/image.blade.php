@@ -1,3 +1,6 @@
+@if ($block->preview)
+	@include('blocks.previews.preview-image')
+@else
 @php
 $sectionClass = '';
 $sectionClass .= !empty($flip) && $flip ? ' order-flip' : '';
@@ -26,3 +29,4 @@ $imageClass = ($hasImage1 && $hasImage2) ? 'img-l' : 'img-xl';
     </div>
 
 </section>
+@endif

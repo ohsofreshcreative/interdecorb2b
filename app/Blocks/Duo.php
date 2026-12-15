@@ -28,15 +28,6 @@ class Duo extends Block
 
 		$duo
 			->setLocation('block', '==', 'acf/duo') // ważne!
-			->addText('block-title', [
-				'label' => 'Tytuł',
-				'required' => 0,
-			])
-			->addAccordion('accordion1', [
-				'label' => 'Systemy / Pojedyncze komponenty',
-				'open' => false,
-				'multi_expand' => true,
-			])
 			/*--- GROUP #1 ---*/
 			->addTab('Systemy', ['placement' => 'top'])
 			->addGroup('g_duo1', ['label' => ''])

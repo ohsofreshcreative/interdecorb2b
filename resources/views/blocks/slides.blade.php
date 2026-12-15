@@ -1,3 +1,6 @@
+@if ($block->preview)
+	@include('blocks.previews.preview-slides')
+@else
 @php
 $sectionClass = '';
 $sectionId = $block->data['id'] ?? null;
@@ -59,3 +62,4 @@ $customClass = $block->data['className'] ?? '';
   <div class="swiper-button-prev"></div>
   <div class="swiper-button-next"></div>
 </div> -->
+@endif

@@ -1,3 +1,6 @@
+@if ($block->preview)
+	@include('blocks.previews.preview-cases')
+@else
 @php
 $sectionClass = '';
 $sectionClass .= $flip ? ' order-flip' : '';
@@ -47,3 +50,4 @@ $sectionClass .= $lightbg ? ' section-light' : '';
 	</div>
 
 </section>
+@endif

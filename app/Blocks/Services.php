@@ -28,15 +28,6 @@ class Services extends Block
 
 		$services
 			->setLocation('block', '==', 'acf/services')
-			->addText('block-title', [
-				'label' => 'Tytuł',
-				'required' => 0,
-			])
-			->addAccordion('accordion1', [
-				'label' => 'Oferta - Kafelki',
-				'open' => false,
-				'multi_expand' => true,
-			])
 			->addTab('Elementy', ['placement' => 'top'])
 			->addGroup('g_services', ['label' => ''])
 			->addText('header', ['label' => 'Nagłówek'])

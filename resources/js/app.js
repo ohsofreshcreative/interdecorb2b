@@ -10,6 +10,7 @@ import.meta.glob(['../images/**', '../fonts/**']);
 import './menubar.js';
 import './footer-accordion.js';
 import './archive-filter.js';
+import './account-orders.js';
 
 /*--- USED ---*/
 

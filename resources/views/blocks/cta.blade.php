@@ -1,3 +1,6 @@
+@if ($block->preview)
+	@include('blocks.previews.preview-cta')
+@else
 @php
 $sectionClass = '';
 $sectionClass .= $flip ? ' order-flip' : '';
@@ -34,3 +37,4 @@ $sectionClass .= ' ' . $background;
 
 	<img class="__bg absolute max-w-[360px] -bottom-16 -right-16 pointer-events-none" src="/wp-content/uploads/2025/12/logo-stroke.svg" />
 </section>
+@endif

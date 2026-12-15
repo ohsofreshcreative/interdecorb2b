@@ -1,3 +1,6 @@
+@if ($block->preview)
+	@include('blocks.previews.preview-cases-loop')
+@else
 @php
 $sectionClass = '';
 $sectionClass .= $flip ? ' order-flip' : '';
@@ -66,3 +69,4 @@ $cases = new WP_Query($args);
 	@endif
 
 </section>
+@endif

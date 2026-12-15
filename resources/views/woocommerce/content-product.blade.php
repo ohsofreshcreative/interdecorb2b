@@ -45,7 +45,7 @@ global $product;
 		</div>
 
 		<div class="w-full lg:w-48 flex items-center justify-center lg:justify-end lg:flex-shrink-0 gap-2">
-			@if ($product->is_type('simple') && $product->is_purchasable() && $product->is_in_stock())
+			@if ($product->is_type('simple') && $product->is_purchasable() && $product->is_in_stock() && ! get_field('is_configurator', $product->get_id()))
 			<div class="quantity-wrapper flex items-center justify-center bg-white border border-gray-300 rounded-xl h-10 w-28">
 				<button type="button" class="quantity-button quantity-minus h-full hover:bg-gray-100 rounded-l-xl transition-all px-3">-</button>
 				@php

@@ -56,6 +56,7 @@ if (! defined('ABSPATH')) {
 							'current_page'    => 1,
 							'customer_orders' => $customer_orders,
 							'has_orders'      => true,
+							'context'         => 'dashboard',
 							'wp_button_class' => wc_wp_theme_get_element_class_name('button') ? ' ' . wc_wp_theme_get_element_class_name('button') : '',
 						)
 					);

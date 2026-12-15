@@ -1,3 +1,6 @@
+@if ($block->preview)
+	@include('blocks.previews.preview-wysiwyg')
+@else
 @php
 $sectionClass = '';
 $sectionClass .= $flip ? ' order-flip' : '';
@@ -37,3 +40,4 @@ $sectionClass .= $bgClass[$bg ?? ''] ?? '';
 	</div>
 
 </section>
+@endif

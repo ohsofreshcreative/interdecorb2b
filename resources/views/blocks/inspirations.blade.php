@@ -1,3 +1,6 @@
+@if ($block->preview)
+	@include('blocks.previews.preview-inspirations')
+@else
 @php
 $sectionClass = '';
 $sectionClass .= $flip ? ' order-flip' : '';
@@ -59,3 +62,4 @@ $sectionClass .= $brandbg ? ' section-brand' : '';
 		<div class="__glow"></div>
 	</div>
 </section>
+@endif

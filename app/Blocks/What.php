@@ -26,15 +26,6 @@ class What extends Block
 
 		$what
 			->setLocation('block', '==', 'acf/what') // ważne!
-			->addText('block-title', [
-				'label' => 'Tytuł',
-				'required' => 0,
-			])
-			->addAccordion('accordion1', [
-				'label' => 'Co to jest?',
-				'open' => false,
-				'multi_expand' => true,
-			])
 			/*--- FIELDS ---*/
 			->addTab('Treść', ['placement' => 'top'])
 			->addGroup('what', ['label' => ''])

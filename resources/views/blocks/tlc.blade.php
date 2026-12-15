@@ -1,3 +1,6 @@
+@if ($block->preview)
+	@include('blocks.previews.preview-tlc')
+@else
 @php
 $sectionClass = '';
 $sectionClass .= $flip ? ' order-flip' : '';
@@ -60,3 +63,4 @@ $sectionClass .= $bgClass[$bg ?? ''] ?? '';
 		</div>
 	</div>
 </section>
+@endif

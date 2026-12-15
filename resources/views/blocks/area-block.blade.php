@@ -1,3 +1,6 @@
+@if ($block->preview)
+	@include('blocks.previews.preview-area-block')
+@else
 @php
 $sectionClass = '';
 $sectionClass .= $flip ? ' order-flip' : '';
@@ -42,3 +45,4 @@ $customClass = $block->data['className'] ?? '';
 		</div>
 
 </section>
+@endif

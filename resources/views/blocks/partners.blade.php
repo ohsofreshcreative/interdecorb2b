@@ -1,3 +1,6 @@
+@if ($block->preview)
+	@include('blocks.previews.preview-partners')
+@else
 @php
 $sectionClass = '';
 $sectionClass .= $flip ? ' order-flip' : '';
@@ -64,3 +67,4 @@ $sectionClass .= $darkbg ? ' section-dark' : '';
   <div class="swiper-button-prev"></div>
   <div class="swiper-button-next"></div>
 </div> -->
+@endif

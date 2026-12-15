@@ -1,3 +1,6 @@
+@if ($block->preview)
+	@include('blocks.previews.preview-overlap')
+@else
 @php
 $sectionClass = '';
 $sectionClass .= $flip ? ' order-flip' : '';
@@ -49,3 +52,4 @@ $sectionClass .= ' ' . $background;
 
 	<img data-gsap-element="bg" class="__bg absolute w-[400px] -left-60 top-32 pointer-events-none" src="/wp-content/uploads/2025/12/sign_small.svg" />
 </section>
+@endif

@@ -28,15 +28,6 @@ class Places extends Block
 
 		$places
 			->setLocation('block', '==', 'acf/places') // ważne!
-			->addText('block-title', [
-				'label' => 'Tytuł',
-				'required' => 0,
-			])
-			->addAccordion('accordion1', [
-				'label' => 'Gabinety',
-				'open' => false,
-				'multi_expand' => true,
-			])
 
 			/*--- GROUP #1 ---*/
 			->addTab('Elementy #1', ['placement' => 'top'])

@@ -1,3 +1,6 @@
+@if ($block->preview)
+	@include('blocks.previews.preview-coop')
+@else
 @php
 $sectionClass = '';
 $sectionClass .= $flip ? ' order-flip' : '';
@@ -28,3 +31,4 @@ $sectionClass .= $darkbg ? ' section-dark' : '';
 	<div class="__glow"></div>
 	</div>
 </section>
+@endif

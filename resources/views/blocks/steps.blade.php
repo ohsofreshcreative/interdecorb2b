@@ -1,3 +1,6 @@
+@if ($block->preview)
+	@include('blocks.previews.preview-steps')
+@else
 @php
 $sectionClass = '';
 $sectionClass .= $flip ? ' order-flip' : '';
@@ -41,3 +44,4 @@ $sectionClass .= ' ' . $background;
 	</div>
 
 </section>
+@endif

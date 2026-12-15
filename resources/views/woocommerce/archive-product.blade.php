@@ -24,31 +24,14 @@
     <div class="grid grid-cols-1 lg:grid-cols-4 gap-8 lg:gap-12">
       
       {{-- Sidebar z filtrami --}}
-      <aside class="bg-white border border-dashed border-primary rounded-3xl lg:col-span-1 h-max p-10">
-        <h5 class="text-lg text-primary font-semibold mb-4">Kategorie</h5>
-        @php
-          $product_categories = get_terms(['taxonomy' => 'product_cat', 'hide_empty' => true]);
-        @endphp
-        @if (!is_wp_error($product_categories) && !empty($product_categories))
-          <ul id="product-cat-filters" class="space-y-2">
-            <li>
-              <a href="{{ get_permalink(wc_get_page_id('shop')) }}" data-category="all" class="filter-link active font-bold">Wszystkie</a>
-            </li>
-            @foreach ($product_categories as $category)
-              <li>
-                <a href="{{ get_term_link($category) }}" data-category="{{ $category->slug }}" class="filter-link">{{ $category->name }}</a>
-              </li>
-            @endforeach
-          </ul>
-        @endif
-      </aside>
+      @include('partials.category-filter-sidebar')
 
    <div 
         id="ajax-product-archive" 
         class="lg:col-span-3"
         data-nonce="{{ wp_create_nonce('product_archive_nonce') }}"
         data-ajax-url="{{ admin_url('admin-ajax.php') }}"
-        data-current-category="{{ get_query_var('product_cat') ?: 'all' }}"
+        data-current-category="{{ is_product_category() ? get_queried_object()->slug : 'all' }}"
         data-search="{{ is_search() ? get_search_query() : '' }}"
       >
         <section data-gsap-anim="section">

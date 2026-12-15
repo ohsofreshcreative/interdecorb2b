@@ -1,3 +1,6 @@
+@if ($block->preview)
+	@include('blocks.previews.preview-gains')
+@else
 @php
 $sectionClass = '';
 $sectionClass .= $flip ? ' order-flip' : '';
@@ -43,3 +46,4 @@ $sectionClass .= ' ' . $background;
 	<img data-gsap-element="bg" class="__bg absolute -top-80 -right-20 pointer-events-none" src="/wp-content/uploads/2025/12/v.svg" />
 	<img data-gsap-element="bg" class="__bg absolute top-1/2 -translate-y-1/2 -left-1/6 pointer-events-none" src="/wp-content/uploads/2025/12/logo-stroke.svg" />
 </section>
+@endif

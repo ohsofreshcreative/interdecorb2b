@@ -1,3 +1,6 @@
+@if ($block->preview)
+	@include('blocks.previews.preview-categories')
+@else
 @php
 $sectionClass = collect([
 $nomt ? '!mt-0' : '',
@@ -60,3 +63,4 @@ $darkbg ? 'section-dark' : '',
 
 	</div>
 </section>
+@endif

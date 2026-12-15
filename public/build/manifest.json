@@ -1,6 +1,6 @@
 {
-  "_pagination-8q8FGVuA.js": {
-    "file": "assets/pagination-8q8FGVuA.js",
+  "_pagination-B-18Mlc1.js": {
+    "file": "assets/pagination-B-18Mlc1.js",
     "name": "pagination",
     "imports": [
       "resources/js/app.js"
@@ -18,11 +18,11 @@
     "src": "_swiper-HzbfsHSZ.css"
   },
   "editor.deps.json": {
-    "file": "assets/editor.deps-BX7CbxCr.json",
+    "file": "assets/editor.deps-DxpY22xl.json",
     "src": "editor.deps.json"
   },
   "resources/css/app.css": {
-    "file": "assets/app-GJcjbK__.css",
+    "file": "assets/app-chMAlzx9.css",
     "name": "app",
     "names": [
       "app.css"
@@ -39,13 +39,21 @@
     ]
   },
   "resources/css/editor.css": {
-    "file": "assets/editor-CPTNUGB6.css",
+    "file": "assets/editor-CBzspjC5.css",
     "name": "editor",
     "names": [
       "editor.css"
     ],
     "src": "resources/css/editor.css",
-    "isEntry": true
+    "isEntry": true,
+    "assets": [
+      "assets/Now-Thin-BQiLRTqq.otf",
+      "assets/Now-Light-D_BQiK0w.otf",
+      "assets/Now-Regular-CdXwq_-5.otf",
+      "assets/Now-Medium-BahrfMlU.otf",
+      "assets/Now-Bold-kpnGyuzC.otf",
+      "assets/Now-Black-DTDM_WDI.otf"
+    ]
   },
   "resources/fonts/Now-Black.otf": {
     "file": "assets/Now-Black-DTDM_WDI.otf",
@@ -72,7 +80,7 @@
     "src": "resources/fonts/Now-Thin.otf"
   },
   "resources/js/app.js": {
-    "file": "assets/app-BPDGiKBo.js",
+    "file": "assets/app-CBiUDNfX.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
@@ -86,12 +94,12 @@
     ]
   },
   "resources/js/blocks/help.js": {
-    "file": "assets/help-BnFWchMA.js",
+    "file": "assets/help-BKHsi8GU.js",
     "name": "help",
     "src": "resources/js/blocks/help.js",
     "isDynamicEntry": true,
     "imports": [
-      "_pagination-8q8FGVuA.js",
+      "_pagination-B-18Mlc1.js",
       "resources/js/app.js"
     ],
     "css": [
@@ -100,7 +108,7 @@
     ]
   },
   "resources/js/blocks/places.js": {
-    "file": "assets/places-C3Wx68OZ.js",
+    "file": "assets/places-D1F0ftpi.js",
     "name": "places",
     "src": "resources/js/blocks/places.js",
     "isDynamicEntry": true,
@@ -115,12 +123,12 @@
     "isDynamicEntry": true
   },
   "resources/js/blocks/reviews.js": {
-    "file": "assets/reviews-DpOJ63HT.js",
+    "file": "assets/reviews-DCOAIFP-.js",
     "name": "reviews",
     "src": "resources/js/blocks/reviews.js",
     "isDynamicEntry": true,
     "imports": [
-      "_pagination-8q8FGVuA.js",
+      "_pagination-B-18Mlc1.js",
       "resources/js/app.js"
     ],
     "css": [
@@ -128,7 +136,7 @@
     ]
   },
   "resources/js/blocks/tabs.js": {
-    "file": "assets/tabs-DQINr6hg.js",
+    "file": "assets/tabs-DMBxyJZz.js",
     "name": "tabs",
     "src": "resources/js/blocks/tabs.js",
     "isDynamicEntry": true,
@@ -141,12 +149,12 @@
     ]
   },
   "resources/js/blocks/team.js": {
-    "file": "assets/team-vL4quUP3.js",
+    "file": "assets/team-BK5pLDkk.js",
     "name": "team",
     "src": "resources/js/blocks/team.js",
     "isDynamicEntry": true,
     "imports": [
-      "_pagination-8q8FGVuA.js",
+      "_pagination-B-18Mlc1.js",
       "resources/js/app.js"
     ],
     "css": [
@@ -154,7 +162,7 @@
     ]
   },
   "resources/js/editor.js": {
-    "file": "assets/editor-tlZ-dVlo.js",
+    "file": "assets/editor-Dqo-zVGR.js",
     "name": "editor",
     "src": "resources/js/editor.js",
     "isEntry": true

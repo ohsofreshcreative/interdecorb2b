@@ -174,3 +174,44 @@ add_action('wp', function () {
     remove_action('woocommerce_before_main_content', 'woocommerce_breadcrumb', 20);
   }
 });
+/*--- MOJE KONTO: ZAMÓWIENIA ---*/
+
+// Lista zamówień (endpoint /my-account/orders/) – 10 zamówień na stronę.
+add_filter('woocommerce_my_account_my_orders_query', function ($args) {
+    if (is_wc_endpoint_url('orders')) {
+        $args['limit'] = 10;
+    }
+    return $args;
+});
+
+// AJAX "Załaduj więcej" – zwraca kolejne wiersze tabeli zamówień zalogowanego klienta.
+add_action('wp_ajax_load_more_orders', function () {
+    if (! check_ajax_referer('load_more_orders', 'nonce', false) || ! is_user_logged_in()) {
+        wp_send_json_error('Brak uprawnień.', 401);
+    }
+
+    $page = max(1, absint($_POST['page'] ?? 1));
+
+    $customer_orders = wc_get_orders([
+        'customer' => get_current_user_id(),
+        'limit'    => 10,
+        'page'     => $page,
+        'orderby'  => 'date',
+        'order'    => 'DESC',
+        'paginate' => true,
+    ]);
+
+    $wp_button_class = wc_wp_theme_get_element_class_name('button') ? ' ' . wc_wp_theme_get_element_class_name('button') : '';
+
+    ob_start();
+    wc_get_template('myaccount/orders-rows.php', [
+        'customer_orders' => $customer_orders,
+        'wp_button_class' => $wp_button_class,
+    ]);
+    $html = ob_get_clean();
+
+    wp_send_json_success([
+        'html'     => $html,
+        'has_more' => $page < (int) $customer_orders->max_num_pages,
+    ]);
+});

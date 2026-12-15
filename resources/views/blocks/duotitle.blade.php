@@ -1,3 +1,6 @@
+@if ($block->preview)
+	@include('blocks.previews.preview-duotitle')
+@else
 @php
 $sectionClass = '';
 $sectionClass .= $flip ? ' order-flip' : '';
@@ -68,3 +71,4 @@ $mediaType = $g_duotitle['media_type'] ?? 'image';
 	</div>
 
 </section>
+@endif

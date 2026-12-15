@@ -1,3 +1,6 @@
+@if ($block->preview)
+	@include('blocks.previews.preview-hero-brand')
+@else
 @php
 $sectionClass = '';
 $sectionClass .= $nomt ? ' !mt-0' : '';
@@ -44,3 +47,4 @@ $sectionClass .= $nomt ? ' !mt-0' : '';
 	<img data-gsap-element="bg" class="__bg absolute w-[800px] right-10 top-32 pointer-events-none" src="/wp-content/uploads/2025/12/sign_small.svg" />
 
 </section>
+@endif

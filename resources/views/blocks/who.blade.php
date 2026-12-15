@@ -1,3 +1,6 @@
+@if ($block->preview)
+	@include('blocks.previews.preview-who')
+@else
 @php
 $sectionClass = '';
 $sectionClass .= $flip ? ' order-flip' : '';
@@ -58,3 +61,4 @@ $sectionClass .= $brandbg ? ' section-brand' : '';
 
 	<img data-gsap-element="bg" class="__bg absolute w-[600px] -bottom-20 -right-20 opacity-50 pointer-events-none" src="/wp-content/uploads/2026/01/shape-about.svg" />
 </section>
+@endif

@@ -1,3 +1,6 @@
+@if ($block->preview)
+	@include('blocks.previews.preview-what')
+@else
 @php
 $sectionClass = '';
 $sectionClass .= $nomt ? ' !mt-0' : '';
@@ -38,3 +41,4 @@ $sectionClass .= $nomt ? ' !mt-0' : '';
 		</div>
 	</div>
 </section>
+@endif

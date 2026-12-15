@@ -1,3 +1,6 @@
+@if ($block->preview)
+	@include('blocks.previews.preview-hero-sub')
+@else
 @php
 $sectionClass = '';
 $sectionClass .= $nomt ? ' !mt-0' : '';
@@ -44,3 +47,4 @@ $sectionClass .= $nomt ? ' !mt-0' : '';
 	<img class="absolute right-0 bottom-0" src="/wp-content/uploads/2025/12/hero_bg.svg" />
 
 </section>
+@endif

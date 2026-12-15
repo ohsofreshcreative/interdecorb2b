@@ -21,6 +21,37 @@ add_filter('block_editor_settings_all', function ($settings) {
     return $settings;
 });
 
+/*--- ACF BLOCK EXPANDED EDITOR ---*/
+
+// Pola bloków nie są edytowane w sidebarze – przycisk "Edytuj blok" otwiera wysuwany panel (ACF Blocks v3)
+add_filter('acf/register_block_type_args', function ($block) {
+    if (! str_starts_with($block['name'] ?? '', 'acf/')) {
+        return $block;
+    }
+
+    // Starsze ACF nie zna bloków v3 – zostaje wtedy przy dotychczasowym trybie edycji
+    if (! defined('ACF_VERSION') || version_compare(ACF_VERSION, '6.8', '<')) {
+        return $block;
+    }
+
+    $block['acf_block_version'] = 3;
+    $block['api_version'] = 3;
+    $block['expanded_editor_buttons'] = true;
+    $block['hide_fields_in_sidebar'] = true;
+    $block['auto_inline_editing'] = false;
+    $block['mode'] = 'preview';
+
+    return $block;
+});
+
+add_filter('acf/blocks/default_expanded_editor_button_text', function () {
+    return 'Edytuj blok';
+});
+
+add_filter('gettext', function ($translated, $text) {
+    return is_admin() && $text === 'Open expanded editor' ? 'Edytuj blok' : $translated;
+}, 10, 2);
+
 /**
  * Inject scripts into the block editor.
  */

@@ -1,3 +1,6 @@
+@if ($block->preview)
+	@include('blocks.previews.preview-products')
+@else
 @php
   $sectionClass = '';
   $sectionClass .= !empty($flip) ? ' order-flip' : '';
@@ -9,16 +12,6 @@
   if (!empty($background) && $background !== 'none') {
     $sectionClass .= ' ' . $background;
   }
-
-  // Pobierz kategorie produktów do sidebara
-  $product_categories = get_terms([
-    'taxonomy'   => 'product_cat',
-    'orderby'    => 'name',
-    'hide_empty' => true,
-  ]);
-
-  // Sprawdź, czy w URL jest kategoria do filtrowania
-  $current_cat_slug = get_query_var('product_cat');
 
   // Kategoria "Wszystkie": wskazana w bloku, w przeciwnym razie slug "wszystkie", a na końcu strona sklepu
   $all_term = !empty($all_cat) ? get_term((int) $all_cat, 'product_cat') : get_term_by('slug', 'wszystkie', 'product_cat');
@@ -54,30 +47,7 @@
     <div class="grid grid-cols-1 lg:grid-cols-4 gap-8 lg:gap-12">
 
       {{-- Sidebar z filtrami --}}
-      <aside class="bg-white border border-dashed border-primary rounded-3xl lg:col-span-1 h-max p-10">
-        <h5 class="text-lg text-primary font-semibold mb-4">Kategorie</h5>
-        @if (!is_wp_error($product_categories) && !empty($product_categories))
-          <ul class="space-y-2">
-            {{-- Link do wszystkich produktów --}}
-            <li>
-              <a href="{{ $all_url }}" class="{{ empty($current_cat_slug) ? 'font-bold' : '' }}">
-                Wszystkie
-              </a>
-            </li>
-            {{-- Lista kategorii --}}
-            @foreach ($product_categories as $category)
-              @if ($all_term instanceof \WP_Term && $category->term_id === $all_term->term_id)
-                @continue
-              @endif
-              <li>
-                <a href="{{ get_term_link($category) }}" class="{{ $current_cat_slug == $category->slug ? 'font-bold' : '' }}">
-                  {{ $category->name }}
-                </a>
-              </li>
-            @endforeach
-          </ul>
-        @endif
-      </aside>
+      @include('partials.category-filter-sidebar', ['all_term' => $all_term, 'all_url' => $all_url])
 
       {{-- Kontener na produkty --}}
       <div class="lg:col-span-3">
@@ -132,3 +102,4 @@
     </div>
   </div>
 </section>
+@endif

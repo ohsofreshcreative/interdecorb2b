@@ -1,3 +1,6 @@
+@if ($block->preview)
+	@include('blocks.previews.preview-hero-about')
+@else
 @php
 $sectionClass = '';
 $sectionClass .= $nomt ? ' !mt-0' : '';
@@ -29,3 +32,4 @@ $sectionClass .= $nomt ? ' !mt-0' : '';
 
 	<img data-gsap-element="image" class="__bg absolute bottom-20 left-0 max-w-[400px] pointer-events-none z-30" src="{{ $g_heroabout['bg']['url'] }}" alt="{{ $g_heroabout['bg']['alt'] ?? '' }}" />
 </section>
+@endif

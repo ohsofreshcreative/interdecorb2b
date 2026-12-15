@@ -1,3 +1,6 @@
+@if ($block->preview)
+	@include('blocks.previews.preview-hero-cat')
+@else
 @php
 $sectionClass = '';
 $sectionClass .= $nomt ? ' !mt-0' : '';
@@ -43,3 +46,4 @@ style="background-image:linear-gradient(-90deg, rgb(0, 111, 51, 0.97) 0%, rgb(0,
 	</div>
 
 </section>
+@endif
