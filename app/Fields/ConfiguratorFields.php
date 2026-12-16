@@ -141,6 +141,38 @@ class ConfiguratorFields extends Field
                     'wrapper'      => ['width' => '50'],
                 ])
                 ->conditional('type', '==', 'dimension')
+                ->addRepeater('price_ranges', [
+                    'label'        => 'Cennik według przedziałów',
+                    'instructions' => 'Cena bazowa = cena produktu z przedziału, w który wpada wpisany wymiar (np. produkt z WAPRO „… 101-110cm”). Dopłaty z opcji doliczają się do niej. Wymiar powyżej ostatniego przedziału = zwykła cena produktu.',
+                    'layout'       => 'table',
+                    'button_label' => '+ Przedział',
+                    'conditional_logic' => [[
+                        ['field' => 'type', 'operator' => '==', 'value' => 'dimension'],
+                    ]],
+                ])
+                    ->addNumber('range_from', [
+                        'label'       => 'Od',
+                        'placeholder' => 'np. 101',
+                        'min'         => 0,
+                        'step'        => 0.01,
+                        'wrapper'     => ['width' => '15'],
+                    ])
+                    ->addNumber('range_to', [
+                        'label'       => 'Do',
+                        'placeholder' => 'np. 110',
+                        'required'    => 1,
+                        'min'         => 0,
+                        'step'        => 0.01,
+                        'wrapper'     => ['width' => '15'],
+                    ])
+                    ->addPostObject('range_product', [
+                        'label'         => 'Produkt (jego cena)',
+                        'post_type'     => ['product'],
+                        'return_format' => 'id',
+                        'required'      => 1,
+                        'wrapper'       => ['width' => '70'],
+                    ])
+                ->endRepeater()
 
                 // -- Pola dla Stałego produktu (constant_product) --
                 ->addPostObject('constant_product', [
@@ -172,7 +204,8 @@ class ConfiguratorFields extends Field
                     'label'        => 'Wartości do wyboru',
                     'layout'       => 'block',
                     'button_label' => '+ Dodaj wartość',
-                    'instructions' => 'Wypełnij tylko gdy "Typ opcji" = "Wybór produktu".',
+                    // Jedna podpowiedź dla całej listy zamiast powtarzania jej w każdym wierszu
+                    'instructions' => 'Wzór na ilość: np. /50 = 1 szt. na każde 50 jednostek głównego wymiaru, puste = pole „Ilość”. Dopłata: kwota doliczana do ceny po wybraniu wartości.',
                     'conditional_logic' => [[
                         ['field' => 'type', 'operator' => '==', 'value' => 'product_select'],
                     ]],
@@ -184,16 +217,17 @@ class ConfiguratorFields extends Field
                         'wrapper'     => ['width' => '15', 'class' => 'cfg-hidden-field'],
                     ])
                     ->addText('value_label', [
-                        'label'    => 'Etykieta',
-                        'required' => 1,
-                        'wrapper'  => ['width' => '20'],
+                        'label'       => 'Etykieta',
+                        'required'    => 1,
+                        'placeholder' => 'np. Biały',
+                        'wrapper'     => ['width' => '25'],
                     ])
                     ->addPostObject('value_product', [
                         'label'         => 'Produkt WooCommerce',
                         'post_type'     => ['product'],
                         'return_format' => 'id',
                         'required'      => 0,
-                        'wrapper'       => ['width' => '25'],
+                        'wrapper'       => ['width' => '35'],
                     ])
                     ->addNumber('value_qty', [
                         'label'         => 'Ilość',
@@ -204,18 +238,43 @@ class ConfiguratorFields extends Field
                     ])
                     ->addText('value_qty_formula', [
                         'label'        => 'Wzór na ilość',
-                        'placeholder'  => '/50',
-                        'instructions' => 'Wpisz np. `/50`, żeby co 50 jednostek wymiaru doliczyć 1 szt. Jeśli puste – użyj "Ilość".',
-                        'wrapper'      => ['width' => '15'],
+                        'placeholder' => 'np. /50',
+                        'wrapper'     => ['width' => '15'],
                     ])
                     ->addNumber('value_price_add', [
-                        'label'         => 'Dopłata (PLN)',
-                        'instructions'  => 'Kwota doliczana do ceny produktu po wybraniu tej opcji. 0 = brak dopłaty.',
+                        'label'         => 'Dopłata (zł)',
                         'default_value' => 0,
                         'min'           => 0,
                         'step'          => 0.01,
-                        'wrapper'       => ['width' => '30'],
+                        'wrapper'       => ['width' => '15'],
                     ])
+                    // Składniki dokładane TYLKO gdy wybrano tę wartość (np. zaślepki tylko do profilu alu)
+                    ->addRepeater('value_extras', [
+                        'label'        => 'Dodatkowe składniki',
+                        'layout'       => 'table',
+                        'button_label' => '+ Dodatkowy składnik przy tej wartości',
+                        'instructions' => 'Dokładane do składu tylko wtedy, gdy klient wybierze tę wartość (np. zaślepki do profilu alu).',
+                    ])
+                        ->addPostObject('extra_product', [
+                            'label'         => 'Produkt WooCommerce',
+                            'post_type'     => ['product'],
+                            'return_format' => 'id',
+                            'required'      => 1,
+                            'wrapper'       => ['width' => '50'],
+                        ])
+                        ->addNumber('extra_qty', [
+                            'label'         => 'Ilość',
+                            'default_value' => 1,
+                            'min'           => 0,
+                            'step'          => 0.01,
+                            'wrapper'       => ['width' => '20'],
+                        ])
+                        ->addText('extra_qty_formula', [
+                            'label'       => 'Wzór na ilość',
+                            'placeholder' => 'np. /50',
+                            'wrapper'     => ['width' => '30'],
+                        ])
+                    ->endRepeater()
                 ->endRepeater()
 
             ->endRepeater();

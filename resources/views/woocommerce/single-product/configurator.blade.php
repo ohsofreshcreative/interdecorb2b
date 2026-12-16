@@ -29,6 +29,13 @@ $alpineOptions = array_map(function ($opt) {
         $data['formula']     = $opt['dimension_qty_formula'] ?? '';
         $data['priceStep']   = isset($opt['dimension_price_step']) && is_numeric($opt['dimension_price_step']) ? (float) $opt['dimension_price_step'] : 0;
         $data['priceAdd']    = isset($opt['dimension_price_add']) && is_numeric($opt['dimension_price_add']) ? (float) $opt['dimension_price_add'] : 0;
+        // Cennik według przedziałów: [{to, price}] rosnąco po "Do" – ta sama reguła co Configurator::rangePrice()
+        $ranges = array_values(array_filter($opt['price_ranges'] ?? [], fn($r) => is_numeric($r['range_to'] ?? null) && (int) ($r['range_product'] ?? 0) > 0));
+        usort($ranges, fn($a, $b) => (float) $a['range_to'] <=> (float) $b['range_to']);
+        $data['priceRanges'] = array_values(array_filter(array_map(function ($r) {
+            $rangeProduct = wc_get_product((int) $r['range_product']);
+            return $rangeProduct ? ['to' => (float) $r['range_to'], 'price' => (float) $rangeProduct->get_price()] : null;
+        }, $ranges)));
     }
 
     if ($opt['type'] === 'product_select') {
@@ -184,7 +191,7 @@ $previewNonce     = wp_create_nonce('configurator_preview');
             <p class="price text-h4 !text-primary" x-text="formatPrice(totalPrice)"></p>
             <template x-if="totalPriceModifier > 0">
                 <small class="text-sm text-gray-500">
-                    (cena bazowa {!! wc_price($basePrice) !!} + dopłaty: <span x-text="formatPrice(totalPriceModifier)"></span>)
+                    (cena bazowa <span x-text="formatPrice(currentBasePrice)"></span> + dopłaty: <span x-text="formatPrice(totalPriceModifier)"></span>)
                 </small>
             </template>
         </div>

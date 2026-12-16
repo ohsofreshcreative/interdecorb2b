@@ -131,7 +131,7 @@ class Configurator
 
         // Cena finalna = cena bazowa produktu + suma dopłat z wybranych opcji
         $wcProduct    = wc_get_product($productId);
-        $basePrice    = $wcProduct ? (float) $wcProduct->get_price() : 0.0;
+        $basePrice    = $wcProduct ? $this->basePrice($wcProduct, $enriched) : 0.0;
         $priceModifier = array_sum(array_column($enriched['options'], 'price_add'))
             + array_sum(array_column($enriched['dimensions'], 'price_add'));
 
@@ -214,6 +214,8 @@ class Configurator
                     'product_id'         => (int) ($opt['dimension_product'] ?? 0),
                     'qty_formula'        => trim($opt['dimension_qty_formula'] ?? ''),
                     'price_add'          => $priceAdd,
+                    // Cena z cennika według przedziałów (null = wymiar nie ma cennika albo wypada poza nim)
+                    'range_price'        => $this->rangePrice($opt['price_ranges'] ?? [], $val),
                 ];
 
                 if (! empty($opt['is_primary_dimension']) && $enriched['_primary_dimension'] === null) {
@@ -256,6 +258,11 @@ class Configurator
                         'qty'             => (float) ($v['value_qty'] ?: 1),
                         'qty_formula'     => trim($v['value_qty_formula'] ?? ''),
                         'price_add'       => (float) ($v['value_price_add'] ?? 0),
+                        'extras'          => array_values(array_filter(array_map(fn($e) => [
+                            'product_id'  => (int) ($e['extra_product'] ?? 0),
+                            'qty'         => (float) (($e['extra_qty'] ?? '') !== '' ? $e['extra_qty'] : 1),
+                            'qty_formula' => trim($e['extra_qty_formula'] ?? ''),
+                        ], ($v['value_extras'] ?? null) ?: []),fn($e) => $e['product_id'] > 0)),
                     ];
                     break;
                 }
@@ -277,20 +284,43 @@ class Configurator
         $primaryKey = $enriched['_primary_dimension'] ?? null;
 
         // 1. Dodaj stałe i wybrane warianty produktów z opcji
+        // Wzór, który daje 0 (np. "1 - min(1, floor(width/184))"), oznacza: tego składnika przy tych wymiarach nie ma –
+        // tak dobierane są warianty zależne od wymiaru (np. osłona 6FT do 183 cm, 8FT powyżej).
         foreach ($enriched['options'] as $opt) {
-            $wc = wc_get_product($opt['product_id']);
-            if (! $wc) continue;
+            // Wartość wyboru może nie mieć własnego produktu (np. "Strona sterowania") – wtedy liczą się tylko dodatkowe składniki
+            $wc = $opt['product_id'] ? wc_get_product($opt['product_id']) : null;
 
             $qty = $opt['qty_formula']
                 ? $this->evalFormula($opt['qty_formula'], $dims, $primaryKey)
                 : $opt['qty'];
 
-            $components[] = [
-                'product_id' => $opt['product_id'],
-                'sku'        => $wc->get_sku(),
-                'name'       => $wc->get_name(),
-                'qty'        => max(1, (int) ceil($qty)),
-            ];
+            if ($wc && ! ($opt['qty_formula'] && $qty <= 0)) {
+                $components[] = [
+                    'product_id' => $opt['product_id'],
+                    'sku'        => $wc->get_sku(),
+                    'name'       => $wc->get_name(),
+                    'qty'        => max(1, (int) ceil($qty)),
+                ];
+            }
+
+            // Dodatkowe składniki przypięte do wybranej wartości (np. zaślepki tylko do profilu alu)
+            foreach ($opt['extras'] ?? [] as $extra) {
+                $wcExtra = wc_get_product($extra['product_id']);
+                if (! $wcExtra) continue;
+
+                $extraQty = $extra['qty_formula']
+                    ? $this->evalFormula($extra['qty_formula'], $dims, $primaryKey)
+                    : $extra['qty'];
+
+                if ($extra['qty_formula'] && $extraQty <= 0) continue;
+
+                $components[] = [
+                    'product_id' => $extra['product_id'],
+                    'sku'        => $wcExtra->get_sku(),
+                    'name'       => $wcExtra->get_name(),
+                    'qty'        => max(1, (int) ceil($extraQty)),
+                ];
+            }
         }
 
         // 2. Dodaj opcjonalne produkty przypisane bezpośrednio do wymiarów (np. szyna cięta wg wpisanego wymiaru)
@@ -352,8 +382,9 @@ class Configurator
         $expr = str_replace('x', $firstVal, $expr);
 
         // Zastąp pozostałe zmienione specyficzne klucze wartościami
+        // Tylko całe słowa – inaczej krótki klucz (np. "w") psuje nazwy funkcji (np. "uchwyty")
         foreach ($dims as $key => $val) {
-            $expr = str_replace(strtolower($key), (float) $val, $expr);
+            $expr = preg_replace('/\b' . preg_quote(strtolower($key), '/') . '\b/', (string) (float) $val, $expr);
         }
 
         // Nazwy dopuszczonych funkcji do mapowania na metody statyczne klasy lub wbudowane
@@ -392,6 +423,47 @@ class Configurator
         } catch (\Throwable $e) {
             return 1.0;
         }
+    }
+
+    /**
+     * Cena bazowa konfiguracji: cena z cennika według przedziałów pierwszego wymiaru, który go ma,
+     * a bez cennika cena regularna produktu (pomija aktualne promocje WC).
+     */
+    protected function basePrice(\WC_Product $product, array $enriched): float
+    {
+        foreach ($enriched['dimensions'] ?? [] as $dim) {
+            if (isset($dim['range_price']) && $dim['range_price'] !== null) {
+                return (float) $dim['range_price'];
+            }
+        }
+
+        $price = (float) $product->get_regular_price();
+
+        return $price > 0 ? $price : (float) $product->get_price();
+    }
+
+    /**
+     * Cena produktu z przedziału, w który wpada wymiar. Przedziały liczą się po polu "Do" (rosnąco):
+     * wygrywa pierwszy, którego "Do" jest >= wymiar, więc ułamki między przedziałami (np. 100,5 przy 91-100
+     * i 101-110) trafiają do następnego. Wymiar ponad ostatnim przedziałem = null (zwykła cena produktu).
+     */
+    public static function rangePrice(array $ranges, float $value): ?float
+    {
+        $rows = array_values(array_filter(
+            $ranges ?: [],
+            fn ($r) => is_numeric($r['range_to'] ?? null) && (int) ($r['range_product'] ?? 0) > 0
+        ));
+        usort($rows, fn ($a, $b) => (float) $a['range_to'] <=> (float) $b['range_to']);
+
+        foreach ($rows as $row) {
+            if ($value <= (float) $row['range_to']) {
+                $product = wc_get_product((int) $row['range_product']);
+
+                return $product ? (float) $product->get_price() : null;
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -448,11 +520,8 @@ class Configurator
             /** @var \WC_Product $wcProduct */
             $wcProduct = $cartItem['data'];
 
-            // Użyj ceny regularnej jako bazy (pomija aktualne promocje WC)
-            $basePrice = (float) $wcProduct->get_regular_price();
-            if ($basePrice <= 0) {
-                $basePrice = (float) $wcProduct->get_price();
-            }
+            // Cena z cennika według przedziałów albo cena regularna produktu (pomija aktualne promocje WC)
+            $basePrice = $this->basePrice($wcProduct, $config);
 
             // Suma dopłat z wybranych opcji i wymiarów (przeliczona ze Śródła, nie z cache)
             $priceModifier = array_sum(array_column($config['options'], 'price_add'))

@@ -1,6 +1,6 @@
 {
-  "_pagination-B-18Mlc1.js": {
-    "file": "assets/pagination-B-18Mlc1.js",
+  "_pagination-BwFn0NhN.js": {
+    "file": "assets/pagination-BwFn0NhN.js",
     "name": "pagination",
     "imports": [
       "resources/js/app.js"
@@ -21,8 +21,17 @@
     "file": "assets/editor.deps-DxpY22xl.json",
     "src": "editor.deps.json"
   },
+  "resources/css/admin.css": {
+    "file": "assets/admin-B1swJMvp.css",
+    "name": "admin",
+    "names": [
+      "admin.css"
+    ],
+    "src": "resources/css/admin.css",
+    "isEntry": true
+  },
   "resources/css/app.css": {
-    "file": "assets/app-chMAlzx9.css",
+    "file": "assets/app-IcIxIS21.css",
     "name": "app",
     "names": [
       "app.css"
@@ -39,7 +48,7 @@
     ]
   },
   "resources/css/editor.css": {
-    "file": "assets/editor-CBzspjC5.css",
+    "file": "assets/editor-C6Hduc5w.css",
     "name": "editor",
     "names": [
       "editor.css"
@@ -80,7 +89,7 @@
     "src": "resources/fonts/Now-Thin.otf"
   },
   "resources/js/app.js": {
-    "file": "assets/app-CBiUDNfX.js",
+    "file": "assets/app-CIELO_2i.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
@@ -94,12 +103,12 @@
     ]
   },
   "resources/js/blocks/help.js": {
-    "file": "assets/help-BKHsi8GU.js",
+    "file": "assets/help-D0ddyfYZ.js",
     "name": "help",
     "src": "resources/js/blocks/help.js",
     "isDynamicEntry": true,
     "imports": [
-      "_pagination-B-18Mlc1.js",
+      "_pagination-BwFn0NhN.js",
       "resources/js/app.js"
     ],
     "css": [
@@ -108,7 +117,7 @@
     ]
   },
   "resources/js/blocks/places.js": {
-    "file": "assets/places-D1F0ftpi.js",
+    "file": "assets/places-AZTYScFM.js",
     "name": "places",
     "src": "resources/js/blocks/places.js",
     "isDynamicEntry": true,
@@ -123,12 +132,12 @@
     "isDynamicEntry": true
   },
   "resources/js/blocks/reviews.js": {
-    "file": "assets/reviews-DCOAIFP-.js",
+    "file": "assets/reviews-DKrE0pyA.js",
     "name": "reviews",
     "src": "resources/js/blocks/reviews.js",
     "isDynamicEntry": true,
     "imports": [
-      "_pagination-B-18Mlc1.js",
+      "_pagination-BwFn0NhN.js",
       "resources/js/app.js"
     ],
     "css": [
@@ -136,7 +145,7 @@
     ]
   },
   "resources/js/blocks/tabs.js": {
-    "file": "assets/tabs-DMBxyJZz.js",
+    "file": "assets/tabs-bqEWF5bc.js",
     "name": "tabs",
     "src": "resources/js/blocks/tabs.js",
     "isDynamicEntry": true,
@@ -149,12 +158,12 @@
     ]
   },
   "resources/js/blocks/team.js": {
-    "file": "assets/team-BK5pLDkk.js",
+    "file": "assets/team-en4taP9N.js",
     "name": "team",
     "src": "resources/js/blocks/team.js",
     "isDynamicEntry": true,
     "imports": [
-      "_pagination-B-18Mlc1.js",
+      "_pagination-BwFn0NhN.js",
       "resources/js/app.js"
     ],
     "css": [

@@ -1,0 +1,2102 @@
+/*
+ * PANEL ADMINA (wp-admin i logowanie)
+ *
+ * Panel dostaje kroje i kolory strony: DM Sans (tekst) i Marcellus (nagłówki) ładuje App\Admin\Panel
+ * z Google Fonts, tak jak front (layouts/app.blade.php). Kolory to primary/secondary z app.css.
+ * Pochodne kolory liczą się przez color-mix. Nazwy --brand-50/100/600 celowo różnią się od --p-*
+ * z app.css, bo tam są to składowe RGB, a style edytora (z app.css) trafiają też do panelu.
+ */
+
+:root {
+  --brand: #dca63d; /* primary z app.css */
+  --accent: #181918; /* secondary z app.css */
+  --on-brand: var(--ink); /* biały na złotym nie spełnia kontrastu WCAG AA */
+  --on-accent: #ffffff;
+
+  --brand-50: color-mix(in oklab, var(--brand) 12%, white);
+  --brand-100: color-mix(in oklab, var(--brand) 22%, white);
+  --brand-600: color-mix(in oklab, var(--brand) 86%, black);
+  --brand-text: #8a6623; /* złoto jako tekst: kontrast 5,2:1 na białym i 5:1 na kremowym tle */
+  --ink: #181918; /* secondary */
+  --ink-soft: #2a3f50; /* body z app.css */
+  --ink-muted: #5f6f7c;
+  --line: color-mix(in oklab, #2a3f50 12%, white);
+  --line-strong: color-mix(in oklab, #2a3f50 30%, white);
+  --surface-soft: #f7eee5; /* bg-light z app.css */
+  --surface-page: #fff9f2; /* bg z app.css */
+
+  /* ciemne menu boczne */
+  --side-bg: var(--accent);
+  --side-bg-deep: #0f100f;
+  --side-text: rgb(255 255 255 / 0.78);
+  --side-icon: #8f9190;
+  --side-hover: rgb(255 255 255 / 0.07);
+  --success: #12733a;
+  --success-soft: #e2f4e6;
+  --warning: #96470a;
+  --warning-soft: #fde9d6;
+  --danger: #b3261e;
+  --danger-soft: #fbe7e4;
+
+  --font-heading: 'Marcellus', ui-serif, Georgia, serif;
+  --font-text: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+  --radius-control: 10px;
+  --radius-card: 14px;
+
+  /* składowe RGB koloru marki (#dca63d), mnożniki 1 / 0.86 / 0.72 – WordPress składa z nich rgba() */
+  --brand-rgb: 220, 166, 61;
+  --brand-rgb-darker-10: 189, 143, 52;
+  --brand-rgb-darker-20: 158, 120, 44;
+}
+
+/*
+ * Kolory i kroje samego WordPressa (przyciski, checkboxy, przełączniki, edytor bloków) podpięte pod branding.
+ * Tokeny --wpds-* to system projektowy WordPressa 7, --wp-admin-theme-color to kolor schematu panelu.
+ * Edytor bloków wpisuje swoją paletę inline (na <html> i na swoim wrapperze), więc tu musi być !important.
+ */
+:root:root,
+body.wp-admin.admin-color-fresh,
+.block-editor-page [style*='--wp-admin-theme-color'] {
+  --wpds-typography-font-family-body: var(--font-text) !important;
+  --wpds-typography-font-family-heading: var(--font-heading) !important;
+  --wpds-color-background-interactive-brand-strong: var(--brand) !important;
+  --wpds-color-background-interactive-brand-strong-active: var(--brand-600) !important;
+  --wpds-color-background-interactive-brand-weak-active: var(--brand-50) !important;
+  --wpds-color-background-surface-brand: var(--brand-50) !important;
+  --wpds-color-background-thumb-brand: var(--brand) !important;
+  --wpds-color-background-thumb-brand-active: var(--brand) !important;
+  --wpds-color-foreground-interactive-brand: var(--brand-text) !important;
+  --wpds-color-foreground-interactive-brand-active: var(--ink) !important;
+  --wpds-color-foreground-interactive-brand-strong: var(--on-brand) !important;
+  --wpds-color-foreground-interactive-brand-strong-active: var(--on-brand) !important;
+  --wpds-color-stroke-interactive-brand: var(--brand) !important;
+  --wpds-color-stroke-interactive-brand-active: var(--brand-600) !important;
+  --wpds-color-stroke-surface-brand: var(--brand-100) !important;
+  --wpds-color-stroke-surface-brand-strong: var(--brand) !important;
+  --wpds-color-stroke-focus: var(--brand) !important;
+  --wp-admin-theme-color: var(--brand) !important;
+  --wp-admin-theme-color--rgb: var(--brand-rgb) !important;
+  --wp-admin-theme-color-darker-10: var(--brand-600) !important;
+  --wp-admin-theme-color-darker-10--rgb: var(--brand-rgb-darker-10) !important;
+  --wp-admin-theme-color-darker-20: color-mix(in oklab, var(--brand) 72%, black) !important;
+  --wp-admin-theme-color-darker-20--rgb: var(--brand-rgb-darker-20) !important;
+}
+
+/*--- PODSTAWA ---*/
+
+body.wp-admin,
+body.login,
+#wpadminbar,
+#wpadminbar * {
+  font-family: var(--font-text);
+}
+
+body.wp-admin {
+  background: var(--surface-page);
+  color: var(--ink);
+}
+
+.wp-admin .wrap h1,
+.wp-admin .wrap h2,
+.wp-admin .wp-heading-inline,
+.wp-admin .postbox .hndle,
+.woocommerce-layout__header-heading {
+  font-family: var(--font-heading);
+  color: var(--ink);
+  font-weight: 400; /* Marcellus ma tylko jedną grubość – 600 dałoby sztuczne pogrubienie */
+}
+
+.wp-admin .wrap h1,
+.wp-admin .wp-heading-inline {
+  font-size: 26px;
+  line-height: 1.25;
+}
+
+.wp-admin #wpbody-content a:not(.button, .page-title-action, .nav-tab) {
+  color: var(--brand-text);
+}
+
+.wp-admin #wpbody-content a:not(.button, .page-title-action, .nav-tab):hover {
+  color: var(--ink);
+}
+
+/*--- PASEK GÓRNY ---*/
+
+#wpadminbar {
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+}
+
+#wpadminbar .ab-item,
+#wpadminbar a.ab-item,
+#wpadminbar > #wp-toolbar span.ab-label,
+#wpadminbar > #wp-toolbar span.noticon {
+  color: var(--ink);
+}
+
+#wpadminbar .ab-icon,
+#wpadminbar .ab-icon::before,
+#wpadminbar .ab-item::before,
+#wpadminbar .ab-item::after,
+#wpadminbar #adminbarsearch::before {
+  color: var(--ink-muted);
+}
+
+#wpadminbar .ab-top-menu > li.hover > .ab-item,
+#wpadminbar:not(.mobile) .ab-top-menu > li:hover > .ab-item,
+#wpadminbar:not(.mobile) .ab-top-menu > li > .ab-item:focus,
+#wpadminbar.nojq .quicklinks .ab-top-menu > li > .ab-item:focus {
+  background: var(--surface-soft);
+  color: var(--brand-text);
+}
+
+#wpadminbar:not(.mobile) > #wp-toolbar li:hover span.ab-label,
+#wpadminbar:not(.mobile) > #wp-toolbar li.hover span.ab-label,
+#wpadminbar:not(.mobile) li:hover .ab-icon::before,
+#wpadminbar:not(.mobile) li:hover .ab-item::before,
+#wpadminbar:not(.mobile) li:hover .ab-item::after {
+  color: var(--brand-text);
+}
+
+#wpadminbar .menupop .ab-sub-wrapper,
+#wpadminbar .shortlink-input {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 0 0 var(--radius-control) var(--radius-control);
+  box-shadow: 0 12px 28px -12px rgb(0 0 0 / 0.18);
+}
+
+#wpadminbar .quicklinks .menupop ul.ab-sub-secondary,
+#wpadminbar .quicklinks .menupop ul.ab-sub-secondary .ab-submenu {
+  background: var(--surface-soft);
+}
+
+#wpadminbar .quicklinks .menupop ul li a,
+#wpadminbar .quicklinks .menupop ul li .ab-item,
+#wpadminbar .quicklinks .menupop.hover ul li a {
+  color: var(--ink);
+}
+
+#wpadminbar .quicklinks .menupop ul li a:hover,
+#wpadminbar .quicklinks .menupop ul li a:focus,
+#wpadminbar .quicklinks .menupop.hover ul li a:hover {
+  color: var(--brand-text);
+}
+
+/*--- MENU BOCZNE ---*/
+/* ciemne (secondary strony), aktywna pozycja na złotym tle */
+
+#adminmenuback,
+#adminmenuwrap,
+#adminmenu {
+  background: var(--side-bg);
+}
+
+#adminmenuback {
+  border-right: 0;
+}
+
+#adminmenu {
+  margin-top: 12px;
+}
+
+#adminmenu li.wp-menu-separator {
+  height: 1px;
+  margin: 10px 16px;
+  background: rgb(255 255 255 / 0.1);
+}
+
+/* separatory z nazwą grupy (klasy menu-group--* dokłada App\Admin\Dashboard::labelSeparators) */
+#adminmenu li.wp-menu-separator.menu-group {
+  height: auto;
+  margin: 22px 16px 6px;
+  background: none;
+}
+
+#adminmenu li.menu-group .separator {
+  display: none;
+}
+
+#adminmenu li.menu-group::before {
+  display: block;
+  padding: 0 12px;
+  color: var(--side-icon);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+#adminmenu li.menu-group--sales::before {
+  content: 'Sprzedaż';
+}
+
+#adminmenu li.menu-group--content::before {
+  content: 'Treści';
+}
+
+#adminmenu li.menu-group--settings::before {
+  content: 'Ustawienia';
+}
+
+/* zwinięte menu (same ikony): zamiast nazwy zwykła linia */
+.folded #adminmenu li.wp-menu-separator.menu-group {
+  height: 1px;
+  margin: 10px 8px;
+  background: rgb(255 255 255 / 0.1);
+}
+
+.folded #adminmenu li.menu-group::before {
+  display: none;
+}
+
+@media screen and (max-width: 960px) and (min-width: 783px) {
+  .auto-fold #adminmenu li.wp-menu-separator.menu-group {
+    height: 1px;
+    margin: 10px 8px;
+    background: rgb(255 255 255 / 0.1);
+  }
+
+  .auto-fold #adminmenu li.menu-group::before {
+    display: none;
+  }
+}
+
+#adminmenu a,
+#adminmenu .wp-submenu a,
+#collapse-button {
+  color: var(--side-text);
+}
+
+#adminmenu div.wp-menu-image::before,
+#collapse-button .collapse-button-icon::after {
+  color: var(--side-icon);
+}
+
+#adminmenu > li.menu-top > a.menu-top {
+  margin: 0 8px;
+  border-radius: var(--radius-control);
+}
+
+#adminmenu li.menu-top:hover,
+#adminmenu li.opensub > a.menu-top,
+#adminmenu li > a.menu-top:focus {
+  background: transparent;
+  color: #fff;
+}
+
+#adminmenu li.menu-top:hover > a.menu-top,
+#adminmenu li.opensub > a.menu-top,
+#collapse-button:hover,
+#collapse-button:focus {
+  background: var(--side-hover);
+  color: #fff;
+}
+
+#adminmenu li:hover div.wp-menu-image::before,
+#adminmenu li a:focus div.wp-menu-image::before,
+#adminmenu li.opensub div.wp-menu-image::before,
+#collapse-button:hover .collapse-button-icon::after {
+  color: var(--brand);
+}
+
+#adminmenu li.wp-has-current-submenu a.wp-has-current-submenu,
+#adminmenu li.current a.menu-top,
+#adminmenu li.wp-has-current-submenu:hover > a.wp-has-current-submenu,
+#adminmenu li.current:hover > a.menu-top,
+#adminmenu .wp-menu-arrow,
+#adminmenu .wp-menu-arrow div,
+.folded #adminmenu li.current.menu-top,
+.folded #adminmenu li.wp-has-current-submenu {
+  background: var(--brand);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+#adminmenu li.wp-has-current-submenu div.wp-menu-image::before,
+#adminmenu li.current div.wp-menu-image::before,
+#adminmenu a.current:hover div.wp-menu-image::before,
+#adminmenu li.wp-has-current-submenu a:focus div.wp-menu-image::before,
+#adminmenu li.wp-has-current-submenu.opensub div.wp-menu-image::before,
+#adminmenu li:hover.wp-has-current-submenu div.wp-menu-image::before {
+  color: var(--ink);
+}
+
+/* ikony SVG wstawione w HTML biorą kolor z elementu, nie z ::before – te same kolory co ikony z czcionki */
+#adminmenu div.wp-menu-image {
+  color: var(--side-icon);
+}
+
+#adminmenu li:hover div.wp-menu-image,
+#adminmenu li a:focus div.wp-menu-image,
+#adminmenu li.opensub div.wp-menu-image {
+  color: var(--brand);
+}
+
+#adminmenu li.wp-has-current-submenu div.wp-menu-image,
+#adminmenu li.current div.wp-menu-image {
+  color: var(--ink);
+}
+
+/* strzałka „dziobek” przy aktywnej pozycji — przy zaokrąglonej pozycji zbędna */
+ul#adminmenu a.wp-has-current-submenu::after,
+ul#adminmenu > li.current > a.current::after,
+#adminmenu li.wp-has-submenu.wp-not-current-submenu.opensub:hover::after,
+#adminmenu li.wp-has-submenu.wp-not-current-submenu:focus-within::after {
+  display: none;
+}
+
+#adminmenu .wp-submenu,
+#adminmenu .wp-has-current-submenu .wp-submenu,
+#adminmenu .wp-has-current-submenu.opensub .wp-submenu,
+#adminmenu a.wp-has-current-submenu:focus + .wp-submenu,
+.folded #adminmenu .wp-has-current-submenu .wp-submenu {
+  background: var(--side-bg);
+}
+
+#adminmenu .wp-has-current-submenu .wp-submenu {
+  padding: 6px 0 8px;
+}
+
+#adminmenu .wp-has-current-submenu .wp-submenu a {
+  padding-left: 44px;
+}
+
+/* wysuwane podmenu przy najechaniu */
+#adminmenu .wp-not-current-submenu .wp-submenu,
+.folded #adminmenu .wp-has-current-submenu .wp-submenu {
+  border: 1px solid rgb(255 255 255 / 0.08);
+  border-radius: var(--radius-control);
+  background: var(--side-bg-deep);
+  box-shadow: 0 16px 32px -12px rgb(0 0 0 / 0.5);
+}
+
+#adminmenu .wp-submenu a:hover,
+#adminmenu .wp-submenu a:focus {
+  color: var(--brand);
+  box-shadow: none;
+}
+
+#adminmenu .wp-submenu li.current a,
+#adminmenu .wp-submenu li.current a:hover {
+  color: var(--brand);
+  font-weight: 600;
+}
+
+#adminmenu .wp-submenu .wp-submenu-head {
+  color: #fff;
+  font-weight: 600;
+}
+
+#adminmenu .awaiting-mod,
+#adminmenu .update-plugins,
+#adminmenu li.current a .awaiting-mod,
+#adminmenu li a.wp-has-current-submenu .update-plugins {
+  background: var(--brand);
+  color: var(--ink);
+}
+
+#adminmenu li.current a .awaiting-mod,
+#adminmenu li a.wp-has-current-submenu .update-plugins,
+#adminmenu li a.wp-has-current-submenu .awaiting-mod {
+  background: var(--ink);
+  color: var(--brand);
+}
+
+/*--- PRZYCISKI I POLA ---*/
+
+.wp-core-ui .button,
+.wp-core-ui .button-secondary,
+.wrap .page-title-action {
+  border-color: var(--line-strong);
+  border-radius: var(--radius-control);
+  background: #fff;
+  color: var(--ink);
+}
+
+.wp-core-ui .button:hover,
+.wp-core-ui .button-secondary:hover,
+.wrap .page-title-action:hover {
+  border-color: var(--brand);
+  background: var(--brand-50);
+  color: var(--brand-text);
+}
+
+.wp-core-ui .button-primary,
+.wrap .page-title-action {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: var(--on-brand);
+  box-shadow: none;
+  text-shadow: none;
+}
+
+.wp-core-ui .button-primary:hover,
+.wp-core-ui .button-primary:focus,
+.wrap .page-title-action:hover {
+  border-color: var(--brand-600);
+  background: var(--brand-600);
+  color: var(--on-brand);
+}
+
+.wp-core-ui .button:focus,
+.wp-core-ui .button-primary:focus {
+  box-shadow: 0 0 0 1px #fff, 0 0 0 3px var(--brand);
+}
+
+.wp-admin input[type='text'],
+.wp-admin input[type='number'],
+.wp-admin input[type='email'],
+.wp-admin input[type='url'],
+.wp-admin input[type='password'],
+.wp-admin input[type='search'],
+.wp-admin input[type='tel'],
+.wp-admin select,
+.wp-admin textarea {
+  border-color: var(--line-strong);
+  border-radius: 8px;
+}
+
+.wp-admin input:focus,
+.wp-admin select:focus,
+.wp-admin textarea:focus {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 1px var(--brand);
+}
+
+/*--- KARTY, TABELE, ZAKŁADKI ---*/
+
+.wp-admin .postbox,
+.wp-admin .stuffbox,
+.wp-admin .card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: none;
+}
+
+.wp-admin .postbox > .postbox-header {
+  border-bottom-color: var(--line);
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  background: linear-gradient(to bottom, var(--surface-page), #fff);
+}
+
+.wp-admin .widefat {
+  border-color: var(--line);
+  box-shadow: none;
+}
+
+.wp-admin .widefat thead th,
+.wp-admin .widefat thead td,
+.wp-admin .widefat tfoot th,
+.wp-admin .widefat tfoot td {
+  border-color: var(--line);
+  color: var(--ink-soft);
+}
+
+.wp-admin .striped > tbody > :nth-child(odd) {
+  background: var(--surface-page);
+}
+
+/* zakładki jako podkreślenie */
+.wp-admin .nav-tab-wrapper,
+.wp-admin .wrap h2.nav-tab-wrapper {
+  border-bottom: 1px solid var(--line);
+}
+
+.wp-admin .nav-tab {
+  margin: 0 4px -1px 0;
+  padding: 8px 14px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+.wp-admin .nav-tab:hover,
+.wp-admin .nav-tab:focus {
+  background: transparent;
+  color: var(--ink);
+}
+
+.wp-admin .nav-tab-active,
+.wp-admin .nav-tab-active:hover,
+.wp-admin .nav-tab-active:focus {
+  border-bottom-color: var(--brand);
+  background: transparent;
+  color: var(--brand-text);
+}
+
+#wpfooter {
+  color: var(--ink-muted);
+}
+
+/* „Opcje ekranu” i „Pomoc” */
+#screen-meta-links .show-settings {
+  margin-top: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: #fff;
+  color: var(--ink-soft);
+}
+
+#screen-meta-links .show-settings:hover,
+#screen-meta-links .show-settings:focus {
+  color: var(--brand-text);
+}
+
+#screen-meta {
+  margin-top: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: none;
+}
+
+.wp-admin .notice,
+.wp-admin div.updated,
+.wp-admin div.error {
+  border-top-color: var(--line);
+  border-right-color: var(--line);
+  border-bottom-color: var(--line);
+  border-radius: var(--radius-control);
+  box-shadow: none;
+}
+
+.wp-admin .notice-info {
+  border-left-color: var(--brand);
+}
+
+/* usuwanie zostaje czerwone — ogólna reguła linków malowałaby je kolorem marki */
+.wp-admin #wpbody-content a.submitdelete,
+.wp-admin #wpbody-content .row-actions .trash a,
+.wp-admin #wpbody-content .row-actions .delete a {
+  color: var(--danger);
+}
+
+/*--- LISTY (strony, produkty, zamówienia, wpisy) ---*/
+
+.wp-admin .wp-list-table {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  border-spacing: 0;
+  overflow: hidden;
+}
+
+.wp-admin .wp-list-table thead th,
+.wp-admin .wp-list-table thead td {
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-page);
+  color: var(--ink-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* drugi, dolny nagłówek kolumn tylko powtarza górny */
+.wp-admin .wp-list-table tfoot {
+  display: none;
+}
+
+.wp-admin #wpbody-content .wp-list-table thead a {
+  color: var(--ink-muted);
+}
+
+.wp-admin #wpbody-content .wp-list-table thead a:hover {
+  color: var(--brand-text);
+}
+
+.wp-admin .wp-list-table.striped > tbody > :nth-child(n) {
+  background: #fff;
+}
+
+.wp-admin .wp-list-table > tbody > tr + tr > * {
+  border-top: 1px solid var(--line);
+}
+
+.wp-admin .wp-list-table.striped > tbody > tr:hover,
+.wp-admin .wp-list-table > tbody > tr:hover {
+  background: var(--surface-page);
+}
+
+.wp-admin .wp-list-table .row-title {
+  color: var(--ink) !important;
+  font-weight: 600;
+}
+
+.wp-admin .wp-list-table .row-title:hover {
+  color: var(--brand-text) !important;
+}
+
+.wp-admin .wp-list-table .column-thumb img,
+.wp-admin .wp-list-table .column-thumb .wc-image {
+  border-radius: 8px;
+  background: var(--surface-soft);
+}
+
+/* filtry statusów („Wszystkie (20) | Opublikowane…”) jako przełącznik */
+.wp-admin .subsubsub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 10px 0 6px;
+  font-size: 0;
+}
+
+.wp-admin .subsubsub li {
+  margin: 0;
+}
+
+.wp-admin #wpbody-content .subsubsub a {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 999px;
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.wp-admin #wpbody-content .subsubsub a:hover {
+  background: var(--surface-soft);
+  color: var(--ink);
+}
+
+.wp-admin #wpbody-content .subsubsub a.current {
+  background: var(--brand-100);
+  color: var(--brand-text);
+  font-weight: 600;
+}
+
+.wp-admin .subsubsub a .count,
+.wp-admin .subsubsub a.current .count {
+  color: inherit;
+  font-weight: 400;
+  opacity: 0.7;
+}
+
+/* statusy zamówień */
+.wp-admin .order-status {
+  border: 0;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  color: var(--ink-soft);
+  line-height: 2.1em;
+}
+
+.wp-admin .order-status > span {
+  margin: 0 12px;
+}
+
+.wp-admin .order-status:is(.status-pending, .status-on-hold) {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+.wp-admin .order-status.status-processing {
+  background: var(--brand-100);
+  color: var(--brand-text);
+}
+
+.wp-admin .order-status.status-completed {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.wp-admin .order-status:is(.status-failed, .status-cancelled, .status-refunded, .status-trash) {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+/* pasek WooCommerce nad treścią */
+.woocommerce-layout__header {
+  border-bottom: 1px solid var(--line);
+  background: #fff;
+  box-shadow: none;
+}
+
+/* Na zwykłych ekranach (listy, edycja) pasek niesie tylko ikony WooCommerce — zostają „Opcje ekranu” WordPressa. */
+.woocommerce-embed-page .woocommerce-layout__header {
+  display: none;
+}
+
+.woocommerce-embed-page #wpbody-content > .wrap,
+.woocommerce-embed-page #wpbody .woocommerce-layout + .wrap {
+  padding-top: 8px;
+}
+
+/* WooCommerce chowa przełączniki WordPressa, bo zastępuje je ikonami w swoim pasku */
+.woocommerce-embed-page :is(#screen-options-link-wrap, #contextual-help-link-wrap) {
+  position: static;
+  width: auto;
+  height: auto;
+  margin: 0 0 0 6px;
+  overflow: visible;
+  clip: auto;
+  clip-path: none;
+}
+
+/* stan magazynu jako etykieta */
+.wp-list-table .column-is_in_stock mark {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.wp-list-table .column-is_in_stock mark.instock {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.wp-list-table .column-is_in_stock mark.outofstock {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.wp-list-table .column-is_in_stock mark.onbackorder {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+/* miniatury produktów na liście */
+.wp-list-table.products .column-thumb {
+  width: 56px;
+}
+
+.wp-list-table.products .column-thumb img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+}
+
+/* pozycja zamówienia: identyfikator wariantu nic obsłudze nie mówi */
+#woocommerce-order-items .woocommerce_order_items_wrapper table.woocommerce_order_items td.name .wc-order-item-variation {
+  display: none;
+}
+
+.wp-admin #wpbody-content #woocommerce-order-items a.wc-order-item-name {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.wp-admin #wpbody-content #woocommerce-order-items a.wc-order-item-name:hover {
+  color: var(--brand-text);
+}
+
+#woocommerce-order-items .woocommerce_order_items_wrapper table.woocommerce_order_items td.thumb .wc-order-item-thumbnail {
+  width: 52px;
+  height: 52px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--surface-soft);
+  overflow: hidden;
+}
+
+#woocommerce-order-items .woocommerce_order_items_wrapper table.woocommerce_order_items .thumb {
+  width: 52px;
+}
+
+#woocommerce-order-items .woocommerce_order_items_wrapper table.woocommerce_order_items td.thumb .wc-order-item-thumbnail img {
+  object-fit: contain;
+}
+
+#order_data .woocommerce-order-data__heading {
+  font-size: 22px;
+}
+
+#order_data .woocommerce-order-data__meta {
+  color: var(--ink-muted);
+}
+
+/*--- EDYCJA PRODUKTU, ZAMÓWIENIA I STRONY W KLASYCZNYM EDYTORZE ---*/
+
+#titlediv #title {
+  padding: 8px 14px;
+  border-color: var(--line-strong);
+  border-radius: var(--radius-control);
+  font-family: var(--font-heading);
+  font-size: 22px;
+  font-weight: 400;
+}
+
+#edit-slug-box {
+  color: var(--ink-muted);
+}
+
+.wp-admin .postbox .postbox-header .hndle {
+  font-size: 14px;
+}
+
+.wp-admin .postbox .handle-actions :is(.order-higher-indicator, .order-lower-indicator, .toggle-indicator)::before {
+  color: var(--ink-muted);
+}
+
+/* OPIS PRODUKTU: panel z WooCommerce, przycisk zwijania dokłada skrypt w app/woocommerce.php */
+.wp-admin #postdivrich .postbox-header.desc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+}
+
+.wp-admin #postdivrich.closed > :not(.postbox-header) {
+  display: none !important;
+}
+
+.wp-admin #postdivrich.closed > .postbox-header {
+  border-bottom: 0;
+  border-radius: var(--radius-card);
+}
+
+.wp-admin .postbox.closed > .postbox-header {
+  border-radius: var(--radius-card);
+}
+
+.wp-admin .wp-editor-container {
+  border-color: var(--line);
+  border-radius: var(--radius-control);
+  overflow: hidden;
+}
+
+.wp-admin div.mce-toolbar-grp,
+.wp-admin .quicktags-toolbar {
+  border-bottom-color: var(--line);
+  background: var(--surface-page);
+}
+
+/* treść w ramce TinyMCE (arkusz podaje App\Admin\Panel::classicEditor) */
+.mce-content-body {
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.wp-admin .wp-switch-editor {
+  border-color: var(--line);
+  border-radius: 8px 8px 0 0;
+  background: var(--surface-soft);
+  color: var(--ink-soft);
+}
+
+.wp-admin .tmce-active .switch-tmce,
+.wp-admin .html-active .switch-html {
+  border-bottom-color: var(--surface-page);
+  background: var(--surface-page);
+  color: var(--ink);
+}
+
+.wp-admin #post-status-info {
+  border-color: var(--line);
+}
+
+#submitdiv #major-publishing-actions {
+  border-top-color: var(--line);
+  border-radius: 0 0 var(--radius-card) var(--radius-card);
+  background: var(--surface-page);
+}
+
+#submitdiv [class*='misc-pub']::before,
+#submitdiv #timestamp::before {
+  color: var(--ink-muted);
+}
+
+/* dane produktu: zakładki w poziomie nad treścią, jak zakładki panelu */
+#woocommerce-product-data ul.wc-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  float: none;
+  width: auto;
+  padding: 10px 12px;
+  border-right: 0;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-page);
+}
+
+#woocommerce-product-data ul.wc-tabs::after {
+  display: none;
+}
+
+#woocommerce-product-data ul.wc-tabs li a {
+  padding: 8px 14px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+#woocommerce-product-data ul.wc-tabs li a::before {
+  display: none;
+}
+
+#woocommerce-product-data ul.wc-tabs li a span {
+  margin: 0;
+}
+
+.wp-admin #wpbody-content #woocommerce-product-data ul.wc-tabs li a {
+  color: var(--ink);
+}
+
+.wp-admin #wpbody-content #woocommerce-product-data ul.wc-tabs li a:hover {
+  border-color: var(--line);
+  background: #fff;
+}
+
+.wp-admin #wpbody-content #woocommerce-product-data ul.wc-tabs li.active a {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: var(--on-brand);
+  font-weight: 600;
+}
+
+#woocommerce-product-data .panel-wrap .woocommerce_options_panel,
+#woocommerce-product-data .panel-wrap .wc-metaboxes-wrapper {
+  float: none;
+  width: auto;
+}
+
+#woocommerce-product-data .panel-wrap .options_group {
+  border-top: 0;
+  border-bottom-color: var(--line);
+}
+
+#variable_product_options .woocommerce_variation,
+#product_attributes .woocommerce_attribute {
+  border-color: var(--line);
+  border-radius: var(--radius-control);
+}
+
+/* zamówienie */
+#order_data h2,
+#order_data .order_data_column h3 {
+  font-family: var(--font-heading);
+  color: var(--ink);
+  font-weight: 400;
+}
+
+#woocommerce-order-items .woocommerce_order_items_wrapper table.woocommerce_order_items thead th {
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-page);
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+
+#woocommerce-order-items .wc-order-data-row,
+#woocommerce-order-items .wc-order-totals-items {
+  border-color: var(--line);
+  background: var(--surface-page);
+}
+
+#woocommerce-order-items .woocommerce_order_items_wrapper table.woocommerce_order_items tbody tr td {
+  border-color: var(--line);
+}
+
+#woocommerce-order-items .wc-order-item-thumbnail img {
+  border: 0;
+  border-radius: 8px;
+  background: var(--surface-soft);
+}
+
+ul.order_notes li .note_content {
+  border-radius: var(--radius-control);
+  background: var(--surface-soft);
+}
+
+ul.order_notes li.customer-note .note_content {
+  background: var(--brand-100);
+}
+
+ul.order_notes li.system-note .note_content {
+  background: var(--surface-page);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+ul.order_notes li .note_content::after {
+  display: none;
+}
+
+/*--- EDYTOR BLOKÓW (strony, wpisy, oferta) ---*/
+
+.block-editor-page .editor-header {
+  border-bottom: 1px solid var(--line);
+}
+
+.block-editor-page .editor-document-bar {
+  border-radius: var(--radius-control);
+  background: var(--surface-soft);
+}
+
+.block-editor-page .editor-document-bar:hover {
+  background: var(--brand-50);
+}
+
+.block-editor-page .components-button:is(.is-primary, .is-secondary, .is-tertiary, .editor-document-tools__inserter-toggle) {
+  border-radius: 8px;
+}
+
+.block-editor-page .edit-post-meta-boxes-main {
+  border-top: 1px solid var(--line);
+  filter: none;
+}
+
+/* elementy, które WordPress składa systemowym krojem zamiast dziedziczyć krój panelu */
+.components-tooltip,
+.components-snackbar,
+.components-dropdown-menu__menu,
+.components-placeholder__label,
+.components-placeholder__instructions,
+.components-placeholder__fieldset,
+.components-form-token-field__input-container,
+.components-combobox-control__suggestions-container,
+.dataforms-layouts__wrapper,
+.editor-visual-editor .components-button {
+  font-family: var(--font-text);
+}
+
+.editor-post-card-panel__title.editor-post-card-panel__title,
+.edit-post-welcome-guide__heading,
+.editor-welcome-guide__heading {
+  font-family: var(--font-heading);
+  font-weight: 400;
+}
+
+/* pola ACF w bloku */
+.acf-switch.-on {
+  border-color: var(--brand);
+  background: var(--brand);
+}
+
+.acf-button-group label.selected {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: var(--on-brand);
+}
+
+.acf-tab-wrap.-top .acf-tab-group {
+  border-bottom-color: var(--line);
+}
+
+.acf-tab-group li a {
+  border-color: transparent;
+  border-radius: 8px 8px 0 0;
+  background: transparent;
+  color: var(--ink-soft);
+}
+
+.acf-tab-group li a:hover {
+  background: var(--surface-soft);
+  color: var(--ink);
+}
+
+.acf-tab-group li.active a {
+  border-color: var(--line);
+  border-bottom-color: #fff;
+  background: #fff;
+  color: var(--brand-text);
+  font-weight: 600;
+}
+
+/*--- POLA ACF: GRUPY I REPEATERY (np. opcje konfiguratora w produkcie) ---*/
+
+.wp-admin .acf-field .acf-label label {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.wp-admin .acf-field .acf-label p.description {
+  margin-top: 2px;
+  color: var(--ink-muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.wp-admin .acf-fields > .acf-field {
+  border-top-color: var(--line);
+}
+
+.wp-admin .acf-fields > .acf-field[data-width] + .acf-field[data-width] {
+  border-left-color: var(--line);
+}
+
+/* wiersze w układzie blokowym i wierszowym jako osobne karty z odstępem – widać, gdzie zaczyna się następny */
+.wp-admin .acf-repeater:is(.-block, .-row) > .acf-table {
+  border: 0;
+  border-collapse: separate;
+  border-spacing: 0 12px;
+  margin: -12px 0 -4px;
+  background: transparent;
+}
+
+.wp-admin .acf-repeater:is(.-block, .-row) > .acf-table > tbody > .acf-row > td {
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: #fff;
+}
+
+.wp-admin .acf-repeater:is(.-block, .-row) > .acf-table > tbody > .acf-row > td:first-child {
+  border-left: 1px solid var(--line);
+  border-radius: var(--radius-card) 0 0 var(--radius-card);
+}
+
+.wp-admin .acf-repeater:is(.-block, .-row) > .acf-table > tbody > .acf-row > td:last-child {
+  border-right: 1px solid var(--line);
+  border-radius: 0 var(--radius-card) var(--radius-card) 0;
+}
+
+.wp-admin .acf-repeater:is(.-block, .-row) > .acf-table > tbody > .acf-row:hover > td {
+  border-color: var(--line-strong);
+}
+
+/* numer wiersza: wiersz główny na złotym tle, wiersz zagnieżdżony (np. wartość opcji) na jasnym */
+.wp-admin .acf-repeater > .acf-table > tbody > .acf-row > .acf-row-handle {
+  border-color: var(--line);
+  background: var(--brand-100) !important; /* Peek-a-Boo szarzy co drugi uchwyt z !important */
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  text-shadow: none;
+}
+
+.wp-admin .acf-repeater .acf-repeater > .acf-table > tbody > .acf-row > .acf-row-handle {
+  background: var(--surface-soft) !important;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.wp-admin .acf-repeater > .acf-table > tbody > .acf-row > .acf-row-handle.order {
+  border-right: 1px solid var(--line);
+}
+
+.wp-admin .acf-repeater > .acf-table > tbody > .acf-row > .acf-row-handle.remove {
+  border-left: 1px solid var(--line);
+}
+
+/* zagnieżdżony repeater leży na szarym tle, więc jego białe karty odcinają się od karty nadrzędnej */
+.wp-admin .acf-fields > .acf-field-repeater .acf-field-repeater > .acf-input {
+  padding: 12px;
+  border-radius: var(--radius-card);
+  background: var(--surface-page);
+}
+
+/* układ tabelaryczny (np. dodatkowe składniki): nagłówek jak na listach panelu */
+.wp-admin .acf-repeater.-table > .acf-table {
+  border-color: var(--line);
+  background: #fff;
+}
+
+.wp-admin .acf-repeater.-table > .acf-table > thead > tr > th {
+  border-color: var(--line);
+  background: var(--surface-page);
+  color: var(--ink-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.wp-admin .acf-repeater.-table > .acf-table > tbody > .acf-row > td {
+  border-color: var(--line);
+}
+
+/* „+ Dodaj …” jako przycisk drugorzędny – nie konkuruje z zapisem produktu */
+.wp-admin .acf-repeater > .acf-actions {
+  margin-top: 4px;
+}
+
+.wp-core-ui .acf-repeater > .acf-actions .acf-button.button-primary {
+  border-color: var(--line-strong);
+  background: #fff;
+  color: var(--ink);
+}
+
+.wp-core-ui .acf-repeater > .acf-actions .acf-button.button-primary:hover {
+  border-color: var(--brand);
+  background: var(--brand-50);
+  color: var(--ink);
+}
+
+/*--- KONFIGURATOR W EDYCJI PRODUKTU (skrypt w app/woocommerce.php) ---*/
+
+/* nagłówek wiersza: streszczenie + zwijanie */
+.wp-admin .cfg-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin: 0;
+  padding: 14px 18px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.wp-admin .cfg-head:hover {
+  background: var(--surface-page);
+}
+
+.wp-admin .cfg-head:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: -2px;
+}
+
+.cfg-head__chevron {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  display: grid;
+  place-items: center;
+}
+
+.cfg-head__chevron::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  margin-top: -3px;
+  border-right: 2px solid var(--ink-muted);
+  border-bottom: 2px solid var(--ink-muted);
+  transform: rotate(45deg);
+  transition: transform 0.15s;
+}
+
+.acf-row.cfg-collapsed > .acf-fields > .cfg-head .cfg-head__chevron::before {
+  margin-top: 0;
+  margin-left: -3px;
+  transform: rotate(-45deg);
+}
+
+.cfg-head__title {
+  flex: none;
+  max-width: 40%;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cfg-head__title.is-empty {
+  color: var(--ink-muted);
+  font-style: italic;
+  font-weight: 400;
+}
+
+.cfg-head__chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  min-width: 0;
+  margin-left: auto;
+}
+
+.cfg-chip {
+  max-width: 360px;
+  overflow: hidden;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  color: var(--ink-soft);
+  font-size: 12px;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cfg-chip.is-type {
+  background: var(--brand-100);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.cfg-chip.is-warn {
+  background: var(--warning-soft);
+  color: var(--warning);
+  font-weight: 600;
+}
+
+/* wartość opcji: niższy nagłówek, mniejszy tytuł */
+.wp-admin .cfg-head--value {
+  padding: 10px 14px;
+}
+
+.cfg-head--value .cfg-head__title {
+  font-size: 14px;
+}
+
+/* zwinięty wiersz: zostaje sam nagłówek */
+.acf-row.cfg-collapsed > .acf-fields > .acf-field {
+  display: none !important;
+}
+
+.wp-admin .acf-row.cfg-collapsed > .acf-fields > .cfg-head {
+  border-bottom: 0;
+}
+
+/* zwinięte wiersze leżą ciaśniej – lista 50 wartości mieści się na ekranie */
+.wp-admin .acf-repeater:is(.-block, .-row) > .acf-table:has(> tbody > .acf-row.cfg-collapsed) {
+  border-spacing: 0 6px;
+  margin-top: -6px;
+}
+
+.wp-admin .acf-repeater > .acf-table > tbody > .acf-row.cfg-collapsed > .acf-row-handle {
+  font-size: 12px;
+}
+
+/* „Rozwiń / Zwiń wszystkie” przy etykiecie listy */
+.wp-admin .acf-label .cfg-tools {
+  float: right;
+  display: inline-flex;
+  gap: 16px;
+  margin-top: 2px;
+}
+
+.wp-admin .cfg-tools .button-link {
+  color: var(--ink-soft);
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.wp-admin .cfg-tools .button-link:hover,
+.wp-admin .cfg-tools .button-link:focus {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+/* dodatkowe składniki bez wierszy: sam dyskretny link zamiast pustej tabeli z nagłówkiem */
+.wp-admin .acf-field[data-name='value_extras']:has(> .acf-input > .acf-repeater.-empty) {
+  padding-top: 10px;
+  padding-bottom: 12px;
+}
+
+.wp-admin .acf-field[data-name='value_extras']:has(> .acf-input > .acf-repeater.-empty) > .acf-label {
+  display: none;
+}
+
+.wp-admin .acf-field[data-name='value_extras'] .acf-repeater.-empty > .acf-table {
+  display: none;
+}
+
+.wp-admin .acf-field[data-name='value_extras'] .acf-repeater.-empty > .acf-actions {
+  margin: 0;
+  text-align: left;
+}
+
+.wp-core-ui .acf-field[data-name='value_extras'] .acf-repeater.-empty > .acf-actions .acf-button.button-primary {
+  float: none;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.5;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+
+.wp-core-ui .acf-field[data-name='value_extras'] .acf-repeater.-empty > .acf-actions .acf-button.button-primary:hover {
+  background: none;
+  color: var(--ink);
+}
+
+/*--- MENU (nawigacja i stopka) ---*/
+
+.nav-menus-php .manage-menus {
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: #fff;
+}
+
+.nav-menus-php .accordion-container {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: #fff;
+  overflow: hidden;
+}
+
+.nav-menus-php .accordion-section {
+  border-bottom-color: var(--line);
+}
+
+.nav-menus-php .accordion-section-title {
+  background: #fff;
+  color: var(--ink);
+}
+
+.nav-menus-php .accordion-section-title:hover,
+.nav-menus-php .open .accordion-section-title {
+  background: var(--surface-page);
+}
+
+.nav-menus-php .accordion-section-content {
+  background: #fff;
+}
+
+.nav-menus-php .tabs-panel {
+  border-color: var(--line);
+  border-radius: 8px;
+}
+
+.nav-menus-php .add-menu-item-tabs .tabs {
+  border-color: var(--line);
+  border-radius: 8px 8px 0 0;
+}
+
+#menu-management .menu-edit {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: none;
+  overflow: hidden;
+}
+
+#nav-menu-header,
+#nav-menu-footer {
+  border-color: var(--line);
+  background: var(--surface-page);
+}
+
+.menu-item-handle {
+  border-color: var(--line);
+  border-radius: var(--radius-control);
+  background: #fff;
+}
+
+.menu-item-handle:hover {
+  border-color: var(--line-strong);
+}
+
+.menu-item-handle .item-title {
+  color: var(--ink);
+}
+
+.menu-item-handle .item-type {
+  color: var(--ink-muted);
+}
+
+.menu-item-edit-active .menu-item-handle {
+  border-radius: var(--radius-control) var(--radius-control) 0 0;
+}
+
+.menu-item-settings {
+  border-color: var(--line);
+  border-radius: 0 0 var(--radius-control) var(--radius-control);
+  box-shadow: none;
+}
+
+/* podmenu: pionowa linia pokazuje, do czego należy pozycja */
+.menu-item:not(.menu-item-depth-0) .menu-item-handle {
+  border-left: 3px solid var(--brand-100);
+}
+
+.menu .sortable-placeholder {
+  border: 1px dashed var(--brand);
+  border-radius: var(--radius-control);
+  background: var(--brand-50);
+}
+
+/*--- PULPIT (App\Admin\Dashboard) ---*/
+
+.dash {
+  --chart-bar: #a77e2a; /* ciemniejsze złoto marki – 3:1 do białego tła, czysty #dca63d ma tylko 2,2:1 */
+  max-width: 1240px;
+  margin: 28px 20px 40px 2px;
+}
+
+.dash__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.wp-admin .dash__head h1 {
+  margin: 0;
+  padding: 0;
+  color: var(--ink);
+  font-family: var(--font-heading);
+  font-size: 30px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.dash__head p {
+  margin: 6px 0 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+/* okres jako przełącznik, jak filtry statusów na listach */
+.dash__periods {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin: 0 0 16px;
+}
+
+.wp-admin #wpbody-content .dash__periods a {
+  padding: 6px 14px;
+  border-radius: 999px;
+  color: var(--ink-soft);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.wp-admin #wpbody-content .dash__periods a:hover {
+  background: var(--surface-soft);
+  color: var(--ink);
+}
+
+.wp-admin #wpbody-content .dash__periods a.is-active {
+  background: var(--brand-100);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.dash__range {
+  margin-left: auto;
+  color: var(--ink-muted);
+  font-size: 12px;
+}
+
+.dash__stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0 0 12px;
+}
+
+.dash__stats--ops {
+  margin-bottom: 24px;
+}
+
+.dash__stat {
+  display: block;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: #fff;
+  color: var(--ink) !important;
+  text-decoration: none;
+}
+
+a.dash__stat:hover {
+  border-color: var(--brand);
+}
+
+/* główne liczby: złoty pasek u góry, pierwsza karta (sprzedaż) wyróżniona ciemnym tłem */
+.dash__stats:not(.dash__stats--ops) > .dash__stat {
+  border-top: 3px solid var(--brand);
+}
+
+.dash__stats:not(.dash__stats--ops) > .dash__stat:first-child {
+  border-color: var(--accent);
+  border-top-color: var(--brand);
+  background: var(--accent);
+  color: #fff !important;
+}
+
+.dash__stats:not(.dash__stats--ops) > .dash__stat:first-child .dash__stat-label,
+.dash__stats:not(.dash__stats--ops) > .dash__stat:first-child .dash__stat-note {
+  color: rgb(255 255 255 / 0.72);
+}
+
+.dash__stats:not(.dash__stats--ops) > .dash__stat:first-child .dash__stat-value {
+  color: var(--brand);
+}
+
+.dash__stat-label {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.dash__stat-value {
+  display: block;
+  margin-top: 6px;
+  font-family: var(--font-text);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.dash__stat--small {
+  padding: 14px 20px;
+}
+
+.dash__stat--small .dash__stat-value {
+  font-size: 20px;
+}
+
+.dash__stat-note {
+  display: block;
+  margin-top: 6px;
+  color: var(--ink-muted);
+  font-size: 12px;
+}
+
+.dash__stat.is-attention {
+  border-color: color-mix(in oklab, var(--brand) 55%, white);
+  background: var(--brand-50);
+}
+
+/* zmiana względem poprzedniego okresu: strzałka + liczba, nie sam kolor */
+.dash__delta {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+.dash__delta.is-up {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.dash__delta.is-down {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.dash__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 24px;
+  align-items: start;
+  margin-top: 24px;
+}
+
+.dash__grid--even {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.dash__box {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: #fff;
+}
+
+.dash__box + .dash__box {
+  margin-top: 24px;
+}
+
+.dash__grid > .dash__box + .dash__box {
+  margin-top: 0;
+}
+
+.dash__box-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.wp-admin .dash__box-head h2 {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-heading);
+  font-size: 18px;
+  font-weight: 400;
+}
+
+.dash__muted {
+  color: var(--ink-muted);
+  font-size: 12px;
+}
+
+.dash__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.dash__table th,
+.dash__table td {
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.dash__table th {
+  color: var(--ink-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.dash__table tr:last-child td {
+  border-bottom: 0;
+}
+
+.dash__table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.dash__table small {
+  display: block;
+  color: var(--ink-muted);
+}
+
+.dash__status {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  color: var(--ink-soft);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.dash__status.is-warning {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+.dash__status.is-processing {
+  background: var(--brand-100);
+  color: var(--ink);
+}
+
+.dash__status.is-completed {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.dash__status.is-danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.dash__empty {
+  margin: 0;
+  padding: 28px 20px;
+  color: var(--ink-soft);
+}
+
+.dash__links {
+  margin: 0;
+  padding: 8px;
+  list-style: none;
+}
+
+.dash__links li {
+  margin: 0;
+}
+
+.dash__links a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
+  color: var(--ink) !important;
+  text-decoration: none;
+}
+
+.dash__links a:hover {
+  background: var(--surface-soft);
+}
+
+.dash__links .dashicons {
+  color: var(--chart-bar);
+}
+
+.dash__links small {
+  display: block;
+  color: var(--ink-muted);
+}
+
+/* statusy: liczba + pasek proporcjonalny do największej */
+.dash__bars {
+  margin: 0;
+  padding: 12px 20px 16px;
+  list-style: none;
+}
+
+.dash__bars li {
+  display: grid;
+  grid-template-columns: minmax(0, 200px) minmax(0, 1fr) 48px;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 6px 0;
+}
+
+.dash__bar {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--surface-soft);
+  overflow: hidden;
+}
+
+.dash__bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--line-strong);
+}
+
+.dash__bars .num {
+  text-align: right;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.dash__facts {
+  margin: 0;
+  padding: 8px 20px 12px;
+}
+
+.dash__facts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.dash__facts > div:last-child {
+  border-bottom: 0;
+}
+
+.dash__facts dt {
+  color: var(--ink-soft);
+}
+
+.dash__facts dd {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* wykres sprzedaży: jedna seria, słupki z zaokrąglonym końcem, dymek przy najechaniu/fokusie */
+.dash-chart {
+  padding: 28px 20px 16px 80px;
+}
+
+.dash-chart__plot {
+  position: relative;
+  height: 220px;
+}
+
+.dash-chart__grid {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.dash-chart__grid span {
+  position: relative;
+  border-top: 1px solid var(--line);
+}
+
+.dash-chart__grid span:last-child {
+  border-top-color: var(--line-strong);
+}
+
+.dash-chart__grid span::before {
+  content: attr(data-value);
+  position: absolute;
+  right: calc(100% + 10px);
+  top: -8px;
+  color: var(--ink-muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.dash-chart__bars,
+.dash-chart__axis {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dash-chart__bars {
+  position: absolute;
+  inset: 0;
+}
+
+.dash-chart__bars li {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 100%;
+  margin: 0;
+  outline: none;
+  cursor: default;
+}
+
+.dash-chart__bar {
+  position: relative;
+  width: min(24px, 60%);
+  min-height: 0;
+  border-radius: 4px 4px 0 0;
+  background: var(--chart-bar);
+  transition: opacity 0.15s;
+}
+
+.dash-chart__bars:hover li:not(:hover) .dash-chart__bar {
+  opacity: 0.45;
+}
+
+.dash-chart__value {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.dash-chart__tip {
+  position: absolute;
+  bottom: calc(100% - 40px);
+  left: 50%;
+  z-index: 2;
+  min-width: 140px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: #fff;
+  box-shadow: 0 12px 28px -12px rgb(0 0 0 / 0.25);
+  color: var(--ink-soft);
+  font-size: 12px;
+  line-height: 1.5;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -8px);
+  transition: opacity 0.12s;
+}
+
+.dash-chart__tip strong {
+  display: block;
+  color: var(--ink);
+}
+
+.dash-chart__bars li:hover .dash-chart__tip,
+.dash-chart__bars li:focus-visible .dash-chart__tip {
+  opacity: 1;
+}
+
+.dash-chart__bars li:focus-visible .dash-chart__bar {
+  box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--ink);
+}
+
+.dash-chart__axis {
+  margin-top: 8px;
+}
+
+.dash-chart__axis li {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+@media (max-width: 1100px) {
+  .dash__grid,
+  .dash__grid--even {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 782px) {
+  .dash {
+    margin-right: 10px;
+  }
+
+  .dash__stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dash__range {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .dash-chart {
+    padding-left: 64px;
+  }
+}
+
+/*--- LOGOWANIE ---*/
+
+body.login {
+  background: var(--surface-page);
+}
+
+/* Wtyczka Peek-a-Boo ukrywa znak WordPressa przez !important; tu jest logo strony, więc je przywracamy. */
+body.login h1.wp-login-logo a {
+  display: block !important;
+}
+
+.login h1 a {
+  width: 100%;
+  max-width: 220px;
+  height: 64px;
+  margin-bottom: 28px;
+  background-image: var(--login-logo, none);
+  background-position: center;
+  background-size: contain;
+}
+
+.login form,
+.login #login_error,
+.login .message,
+.login .notice {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: none;
+}
+
+.login form {
+  padding: 28px;
+}
+
+.login label {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.login .button.wp-hide-pw .dashicons {
+  color: var(--ink-muted);
+}
+
+.login #nav a,
+.login #backtoblog a,
+.login .privacy-policy-page-link a {
+  color: var(--ink-soft);
+}
+
+.login #nav a:hover,
+.login #backtoblog a:hover {
+  color: var(--brand-text);
+}
+
+.wp-core-ui.login .button-primary {
+  min-height: 40px;
+  padding: 0 18px;
+}

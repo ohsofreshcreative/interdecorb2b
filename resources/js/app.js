@@ -108,9 +108,29 @@ document.addEventListener('alpine:init', () => {
       }, 0);
     },
 
+    /**
+     * Cena bazowa: z cennika według przedziałów pierwszego wymiaru, który go ma (jak Configurator::basePrice w PHP –
+     * wymiar przycięty do min/max, wygrywa pierwszy przedział z "Do" >= wymiar), inaczej cena produktu.
+     */
+    get currentBasePrice() {
+      for (const [index, opt] of this.options.entries()) {
+        if (opt.type !== 'dimension' || !opt.priceRanges?.length) continue;
+
+        let val = parseFloat(this.dimensions[index]);
+        if (isNaN(val)) val = 0;
+        if (opt.min !== null) val = Math.max(opt.min, val);
+        if (opt.max !== null) val = Math.min(opt.max, val);
+
+        const range = opt.priceRanges.find((r) => val <= r.to);
+        if (range) return range.price;
+      }
+
+      return this.basePrice;
+    },
+
     /** Cena finalna wyświetlana na stronie */
     get totalPrice() {
-      return this.basePrice + this.totalPriceModifier;
+      return this.currentBasePrice + this.totalPriceModifier;
     },
 
     formatPrice(amount) {

@@ -21,6 +21,10 @@ add_filter('block_editor_settings_all', function ($settings) {
     return $settings;
 });
 
+/*--- PANEL ADMINA (wygląd wp-admin i logowania) ---*/
+\App\Admin\Panel::register();
+\App\Admin\Dashboard::register();
+
 /*--- ACF BLOCK EXPANDED EDITOR ---*/
 
 // Pola bloków nie są edytowane w sidebarze – przycisk "Edytuj blok" otwiera wysuwany panel (ACF Blocks v3)
@@ -440,7 +444,7 @@ function filter_product_archive_handler() {
 
     $args = [
         'post_type'      => 'product',
-        'posts_per_page' => wc_get_default_products_per_row() * wc_get_default_product_rows_per_page(),
+        'posts_per_page' => apply_filters('loop_shop_per_page', wc_get_default_products_per_row() * wc_get_default_product_rows_per_page()),
         'paged'          => $paged,
     ];
 
@@ -488,8 +492,8 @@ function filter_product_archive_handler() {
                 'format'    => '',
                 'current'   => $paged,
                 'total'     => $total_pages,
-                'prev_text' => __('&laquo;'),
-                'next_text' => __('&raquo;'),
+                'prev_text' => pagination_arrow('prev'),
+                'next_text' => pagination_arrow('next'),
                 'type'      => 'list',
             ];
             

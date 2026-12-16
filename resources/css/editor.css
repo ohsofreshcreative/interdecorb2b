@@ -10,6 +10,28 @@
 
 /*--- Poprawki wyłącznie dla edytora ---*/
 
+/*
+ * Ramki zaznaczenia i przyciski dodawania bloków w kolorze marki, tak jak w panelu (admin.css).
+ * --brand to primary z app.css (#dca63d); WordPress składa też rgba() ze składowych --brand-rgb*.
+ * !important, bo edytor potrafi wpisać swoją paletę inline.
+ */
+:root {
+  --brand: #dca63d;
+  --brand-rgb: 220, 166, 61;
+  --brand-rgb-darker-10: 189, 143, 52;
+  --brand-rgb-darker-20: 158, 120, 44;
+}
+
+body.admin-color-fresh,
+body [style*='--wp-admin-theme-color'] {
+  --wp-admin-theme-color: var(--brand) !important;
+  --wp-admin-theme-color--rgb: var(--brand-rgb) !important;
+  --wp-admin-theme-color-darker-10: color-mix(in oklab, var(--brand) 86%, black) !important;
+  --wp-admin-theme-color-darker-10--rgb: var(--brand-rgb-darker-10) !important;
+  --wp-admin-theme-color-darker-20: color-mix(in oklab, var(--brand) 72%, black) !important;
+  --wp-admin-theme-color-darker-20--rgb: var(--brand-rgb-darker-20) !important;
+}
+
 .editor-styles-wrapper .block-editor-block-list__layout.is-root-container > :where(:not(.alignleft):not(.alignright):not(.alignfull)) {
     list-style-type: disc !important;
 }

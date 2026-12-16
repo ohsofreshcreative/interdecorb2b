@@ -38,6 +38,7 @@ export default defineConfig(({ command }) => ({
         'resources/js/app.js',
         'resources/css/editor.css',
         'resources/js/editor.js',
+        'resources/css/admin.css',
       ],
       refresh: true,
     }),

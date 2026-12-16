@@ -10,6 +10,26 @@ add_action('init', function () {
     (new Configurator())->init();
 });
 
+// Liczba produktów na stronę (strona główna, sklep, kategorie)
+add_filter('loop_shop_per_page', fn () => 30, 20);
+
+/**
+ * Strzałki paginacji (żółte kółka).
+ */
+function pagination_arrow(string $dir = 'next'): string
+{
+    $path = $dir === 'prev' ? 'M19 12H5M11 18l-6-6 6-6' : 'M5 12h14M13 6l6 6-6 6';
+    $label = $dir === 'prev' ? 'Poprzednia strona' : 'Następna strona';
+
+    return '<span class="sr-only">' . $label . '</span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' . $path . '"/></svg>';
+}
+
+add_filter('woocommerce_pagination_args', function ($args) {
+    $args['prev_text'] = pagination_arrow('prev');
+    $args['next_text'] = pagination_arrow('next');
+    return $args;
+});
+
 // Eksport definicji (składu wyrobu) do WAPRO – REST API + CSV w panelu zamówienia.
 // Rejestrowane poza "init", bo rest_api_init / admin_post_* muszą być podpięte wcześniej.
 (new WaproDefinitions())->init();
@@ -99,6 +119,297 @@ add_action('admin_footer', function () {
                 } else if ($el.closest('[data-name="configurator_options"]').length) {
                     syncOptionKey($el);
                 }
+            });
+        }
+    });
+    </script>
+    <?php
+});
+
+// Edycja produktu: krótki opis zaraz pod opisem (przed danymi produktu i polami ACF).
+add_action('add_meta_boxes', function (string $screen) {
+    global $wp_meta_boxes;
+
+    if ($screen !== 'product') {
+        return;
+    }
+
+    foreach ($wp_meta_boxes['product'] ?? [] as $context => $priorities) {
+        foreach ($priorities as $priority => $boxes) {
+            if (empty($boxes['postexcerpt'])) {
+                continue;
+            }
+
+            $box = $boxes['postexcerpt'];
+            $box['title'] = 'Krótki opis';
+            unset($wp_meta_boxes['product'][$context][$priority]['postexcerpt']);
+            $wp_meta_boxes['product']['normal']['high'] = ['postexcerpt' => $box] + ($wp_meta_boxes['product']['normal']['high'] ?? []);
+
+            return;
+        }
+    }
+}, 99);
+
+// Zapisana kolejność z przeciągania nie może przesunąć krótkiego opisu spod opisu.
+add_filter('get_user_option_meta-box-order_product', function ($order) {
+    if (! is_array($order)) {
+        return $order;
+    }
+
+    return array_map(
+        fn ($ids) => implode(',', array_diff(explode(',', (string) $ids), ['postexcerpt'])),
+        $order
+    );
+});
+
+// Opis produktu zwija się jak pozostałe panele (WooCommerce robi z niego panel, ale bez przycisku).
+// Stan zapamiętuje przeglądarka (localStorage). Wygląd: "OPIS PRODUKTU" w resources/css/admin.css.
+add_action('admin_footer', function () {
+    $screen = get_current_screen();
+    if (! $screen || $screen->post_type !== 'product' || $screen->base !== 'post') {
+        return;
+    }
+    ?>
+    <script>
+    jQuery(function ($) {
+        var key = 'interdecor-desc-closed';
+        var tries = 0;
+
+        function init() {
+            var $box = $('#postdivrich');
+            var $head = $box.children('.postbox-header');
+
+            if (!$head.length) {
+                if ($box.length && tries++ < 40) setTimeout(init, 50);
+                return;
+            }
+
+            var $btn = $('<button type="button" class="handlediv desc-toggle" aria-expanded="true">' +
+                '<span class="screen-reader-text">Przełącz panel: Opis produktu</span>' +
+                '<span class="toggle-indicator" aria-hidden="true"></span></button>');
+
+            $head.addClass('desc-head').append($('<div class="handle-actions hide-if-no-js"></div>').append($btn));
+
+            function set(closed) {
+                $box.toggleClass('closed', closed);
+                $btn.attr('aria-expanded', closed ? 'false' : 'true');
+                try { localStorage.setItem(key, closed ? '1' : '0'); } catch (e) {}
+                if (!closed) $(window).trigger('resize');
+            }
+
+            var stored = null;
+            try { stored = localStorage.getItem(key); } catch (e) {}
+            if (stored === '1') set(true);
+
+            $head.on('click', function (e) {
+                if ($(e.target).closest('a, input, select, textarea').length) return;
+                set(!$box.hasClass('closed'));
+            });
+        }
+
+        init();
+    });
+    </script>
+    <?php
+});
+
+// Opcje konfiguratora w edycji produktu: każdy wiersz (opcja i wartość) ma nagłówek ze streszczeniem,
+// który zwija/rozwija wiersz, a listy mają "Rozwiń/Zwiń wszystkie". Domyślnie wiersze są zwinięte –
+// rozwinięte zostają te, które otwierano w tej karcie przeglądarki (sessionStorage), nowe i te z błędem.
+// Wygląd: sekcja "KONFIGURATOR W EDYCJI PRODUKTU" w resources/css/admin.css.
+add_action('admin_footer', function () {
+    $screen = get_current_screen();
+    if (! $screen || $screen->post_type !== 'product' || $screen->base !== 'post') {
+        return;
+    }
+    ?>
+    <script>
+    jQuery(function ($) {
+        var REPEATERS = { configurator_options: 'option', values: 'value' };
+        var TYPES = { product_select: 'Wybór produktu', dimension: 'Wymiar', constant_product: 'Element stały' };
+        var storeKey = 'cfg-open-' + ($('#post_ID').val() || '0');
+        var open = [];
+
+        try { open = JSON.parse(sessionStorage.getItem(storeKey) || '[]'); } catch (e) {}
+
+        function remember(path, isOpen) {
+            open = open.filter(function (p) { return p !== path; });
+            if (isOpen) open.push(path);
+            try { sessionStorage.setItem(storeKey, JSON.stringify(open)); } catch (e) {}
+        }
+
+        function kind($row) {
+            return REPEATERS[$row.closest('.acf-field-repeater').data('name')] || null;
+        }
+
+        function path($row) {
+            return $row.parents('.acf-row').addBack().map(function () { return $(this).data('id'); }).get().join('/');
+        }
+
+        function sub($row, name) {
+            return $row.children('.acf-fields').children('.acf-field[data-name="' + name + '"]');
+        }
+
+        function val($row, name) {
+            return String(sub($row, name).find('input:not([type="hidden"]), select, textarea').first().val() || '').trim();
+        }
+
+        function picked($row, name) {
+            var $select = sub($row, name).find('select').first();
+            return $select.val() ? $.trim($select.find('option:selected').text()) : '';
+        }
+
+        function rows($field) {
+            return $field.find('> .acf-input > .acf-repeater > .acf-table > tbody > .acf-row:not(.acf-clone)');
+        }
+
+        function plural(n, one, few, many) {
+            if (n === 1) return one;
+            return n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? few : many;
+        }
+
+        function money(value) {
+            return Number(value).toLocaleString('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' zł';
+        }
+
+        function chip(text, mod) {
+            return $('<span class="cfg-chip"></span>').addClass(mod ? 'is-' + mod : '').text(text);
+        }
+
+        function summary($row) {
+            var chips = [];
+            var title;
+
+            if (kind($row) === 'option') {
+                var type = val($row, 'type');
+                title = val($row, 'label');
+                chips.push(chip(TYPES[type] || 'Bez typu', 'type'));
+
+                if (type === 'product_select') {
+                    var count = rows(sub($row, 'values')).length;
+                    chips.push(count ? chip(count + ' ' + plural(count, 'wartość', 'wartości', 'wartości')) : chip('brak wartości', 'warn'));
+                    if (sub($row, 'required').find('input[type="checkbox"]').prop('checked')) chips.push(chip('wymagane'));
+                } else if (type === 'dimension') {
+                    var min = val($row, 'option_min'), max = val($row, 'option_max'), unit = val($row, 'unit');
+                    if (min || max) chips.push(chip((min || '…') + '–' + (max || '…') + (unit ? ' ' + unit : '')));
+                    if (sub($row, 'is_primary_dimension').find('input[type="checkbox"]').prop('checked')) chips.push(chip('główny wymiar'));
+                    if (picked($row, 'dimension_product')) chips.push(chip(picked($row, 'dimension_product')));
+                    var ranges = rows(sub($row, 'price_ranges')).length;
+                    if (ranges) chips.push(chip('cennik: ' + ranges + ' ' + plural(ranges, 'przedział', 'przedziały', 'przedziałów')));
+                } else if (type === 'constant_product') {
+                    var product = picked($row, 'constant_product');
+                    chips.push(product ? chip(product) : chip('brak produktu', 'warn'));
+                    var formula = val($row, 'constant_qty_formula');
+                    chips.push(chip(formula ? 'wzór ' + formula : '× ' + (val($row, 'constant_qty') || 1)));
+                }
+            } else {
+                title = val($row, 'value_label');
+                var valueProduct = picked($row, 'value_product');
+                chips.push(valueProduct ? chip(valueProduct) : chip('brak produktu', 'warn'));
+                var valueFormula = val($row, 'value_qty_formula');
+                chips.push(chip(valueFormula ? 'wzór ' + valueFormula : '× ' + (val($row, 'value_qty') || 1)));
+                var price = parseFloat(val($row, 'value_price_add').replace(',', '.'));
+                if (price > 0) chips.push(chip('+ ' + money(price), 'type'));
+                var extras = rows(sub($row, 'value_extras')).length;
+                if (extras) chips.push(chip('+ ' + extras + ' ' + plural(extras, 'składnik', 'składniki', 'składników')));
+            }
+
+            return { title: title, chips: chips };
+        }
+
+        function refresh($row) {
+            var $head = $row.children('.acf-fields').children('.cfg-head');
+            if (!$head.length) return;
+
+            var data = summary($row);
+            $head.find('.cfg-head__title').text(data.title || 'Bez etykiety').toggleClass('is-empty', !data.title);
+            $head.find('.cfg-head__chips').empty().append(data.chips);
+        }
+
+        function setOpen($row, isOpen, store) {
+            $row.toggleClass('cfg-collapsed', !isOpen);
+            $row.children('.acf-fields').children('.cfg-head').attr('aria-expanded', isOpen ? 'true' : 'false');
+            if (store !== false) remember(path($row), isOpen);
+        }
+
+        function setup($row, isOpen) {
+            var type = kind($row);
+            if (!type || $row.hasClass('acf-clone')) return;
+
+            var $fields = $row.children('.acf-fields');
+            if (!$fields.children('.cfg-head').length) {
+                $fields.prepend(
+                    '<button type="button" class="cfg-head cfg-head--' + type + '" aria-expanded="true">' +
+                        '<span class="cfg-head__chevron" aria-hidden="true"></span>' +
+                        '<span class="cfg-head__title"></span>' +
+                        '<span class="cfg-head__chips"></span>' +
+                    '</button>'
+                );
+            }
+
+            refresh($row);
+            setOpen($row, isOpen, false);
+        }
+
+        function tools($field) {
+            var $label = $field.children('.acf-label');
+            if (!$label.length || $label.children('.cfg-tools').length) return;
+
+            $label.prepend(
+                '<span class="cfg-tools">' +
+                    '<button type="button" class="button-link" data-cfg-all="1">Rozwiń wszystkie</button>' +
+                    '<button type="button" class="button-link" data-cfg-all="0">Zwiń wszystkie</button>' +
+                '</span>'
+            );
+        }
+
+        function init($scope, isOpen) {
+            $scope.find('.acf-field-repeater').addBack('.acf-field-repeater').filter(function () {
+                return REPEATERS[$(this).data('name')];
+            }).each(function () { tools($(this)); });
+
+            $scope.find('.acf-row').addBack('.acf-row').each(function () {
+                var $row = $(this);
+                setup($row, isOpen === undefined ? open.indexOf(path($row)) !== -1 : isOpen);
+            });
+        }
+
+        var $root = $('.acf-field[data-name="configurator_options"]');
+        if (!$root.length) return;
+
+        init($root);
+
+        $(document).on('click', '.cfg-head', function () {
+            var $row = $(this).closest('.acf-row');
+            setOpen($row, $row.hasClass('cfg-collapsed'));
+        });
+
+        $(document).on('click', '.cfg-tools [data-cfg-all]', function (event) {
+            event.preventDefault();
+            var isOpen = $(this).data('cfg-all') === 1;
+            rows($(this).closest('.acf-field-repeater')).each(function () { setOpen($(this), isOpen); });
+        });
+
+        $(document).on('input change', '.acf-field[data-name="configurator_options"] :input', function () {
+            $(this).parents('.acf-row').each(function () { refresh($(this)); });
+        });
+
+        if (window.acf && acf.addAction) {
+            // Nowy lub zduplikowany wiersz: rozwinięty, z nagłówkiem; licznik wartości w opcji nadrzędnej od razu aktualny.
+            acf.addAction('append', function ($el) {
+                if (!$el || !$el.closest('.acf-field[data-name="configurator_options"]').length) return;
+                init($el, true);
+                $el.parents('.acf-row').each(function () { refresh($(this)); });
+            });
+
+            acf.addAction('remove', function ($el) {
+                var $parents = $el.parents('.acf-row');
+                setTimeout(function () { $parents.each(function () { refresh($(this)); }); }, 400);
+            });
+
+            // Błąd walidacji w zwiniętym wierszu musi być widoczny.
+            acf.addAction('invalid_field', function (field) {
+                field.$el.parents('.acf-row.cfg-collapsed').each(function () { setOpen($(this), true); });
             });
         }
     });
