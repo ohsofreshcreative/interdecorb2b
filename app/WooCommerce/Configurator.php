@@ -215,7 +215,7 @@ class Configurator
                     'qty_formula'        => trim($opt['dimension_qty_formula'] ?? ''),
                     'price_add'          => $priceAdd,
                     // Cena z cennika według przedziałów (null = wymiar nie ma cennika albo wypada poza nim)
-                    'range_price'        => $this->rangePrice($opt['price_ranges'] ?? [], $val),
+                    'range_price'        => $this->rangePrice(($opt['price_ranges'] ?? null) ?: [], $val),
                 ];
 
                 if (! empty($opt['is_primary_dimension']) && $enriched['_primary_dimension'] === null) {

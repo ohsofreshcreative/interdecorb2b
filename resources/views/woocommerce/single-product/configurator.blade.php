@@ -30,7 +30,7 @@ $alpineOptions = array_map(function ($opt) {
         $data['priceStep']   = isset($opt['dimension_price_step']) && is_numeric($opt['dimension_price_step']) ? (float) $opt['dimension_price_step'] : 0;
         $data['priceAdd']    = isset($opt['dimension_price_add']) && is_numeric($opt['dimension_price_add']) ? (float) $opt['dimension_price_add'] : 0;
         // Cennik według przedziałów: [{to, price}] rosnąco po "Do" – ta sama reguła co Configurator::rangePrice()
-        $ranges = array_values(array_filter($opt['price_ranges'] ?? [], fn($r) => is_numeric($r['range_to'] ?? null) && (int) ($r['range_product'] ?? 0) > 0));
+        $ranges = array_values(array_filter(($opt['price_ranges'] ?? null) ?: [],fn($r) => is_numeric($r['range_to'] ?? null) && (int) ($r['range_product'] ?? 0) > 0));
         usort($ranges, fn($a, $b) => (float) $a['range_to'] <=> (float) $b['range_to']);
         $data['priceRanges'] = array_values(array_filter(array_map(function ($r) {
             $rangeProduct = wc_get_product((int) $r['range_product']);
