@@ -245,7 +245,7 @@ class Configurator
                 $selectedKey = $input['options'][$key] ?? null;
                 if (! $selectedKey) continue;
 
-                foreach ($opt['values'] ?? [] as $v) {
+                foreach (($opt['values'] ?? null) ?: [] as $v) {
                     if ($v['value_key'] !== $selectedKey) continue;
 
                     $productIdFromAcf = (int) $v['value_product']; // return_format = 'id'

@@ -3,11 +3,13 @@
 namespace App;
 
 use App\WooCommerce\Configurator;
+use App\WooCommerce\PriceDisplay;
 use App\WooCommerce\WaproDefinitions;
 
 // Inicjalizacja konfiguratora produktów złożonych
 add_action('init', function () {
     (new Configurator())->init();
+    (new PriceDisplay())->init(); // ceny netto/brutto i jednostki miary
 });
 
 // Liczba produktów na stronę (strona główna, sklep, kategorie)

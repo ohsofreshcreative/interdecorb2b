@@ -43,7 +43,7 @@ $alpineOptions = array_map(function ($opt) {
             'key'      => $v['value_key'],
             'label'    => $v['value_label'],
             'priceAdd' => (float) ($v['value_price_add'] ?? 0),
-        ], $opt['values'] ?? []));
+        ], ($opt['values'] ?? null) ?: []));
     }
 
     return $data;
@@ -54,6 +54,12 @@ $alpineJson = wp_json_encode($alpineOptions, JSON_HEX_TAG | JSON_HEX_APOS | JSON
 
 // Cena regularna jako baza – spójna z logiką setCartItemPrice w PHP
 $basePrice  = (float) $product->get_regular_price() ?: (float) $product->get_price();
+
+// Ceny w sklepie są brutto – klient widzi netto jako główną (patrz App\WooCommerce\PriceDisplay)
+$vat  = \App\WooCommerce\PriceDisplay::VAT;
+$net  = fn($gross) => number_format(\App\WooCommerce\PriceDisplay::net((float) $gross), 2, ',', ' ');
+$unit = \App\WooCommerce\PriceDisplay::unit($product);
+
 $formAction = esc_url(apply_filters('woocommerce_add_to_cart_form_action', $product->get_permalink()));
 
 // Dane do live-podglądu składu (AJAX liczony realnie tym samym kodem, co koszyk – żadnych "na oko" wzorów w JS)
@@ -107,7 +113,7 @@ $previewNonce     = wp_create_nonce('configurator_preview');
                             </label>
                             @if (!empty($opt['dimension_price_step']) && !empty($opt['dimension_price_add']))
                                 <span class="configurator__price-hint text-xs text-gray-500">
-                                    Cena rośnie o {{ number_format($opt['dimension_price_add'], 2, ',', ' ') }} zł co {{ rtrim(rtrim(number_format($opt['dimension_price_step'], 2, ',', ' '), '0'), ',') }}{{ !empty($opt['unit']) ? ' ' . $opt['unit'] : '' }}
+                                    Cena rośnie o {{ $net($opt['dimension_price_add']) }} zł netto co {{ rtrim(rtrim(number_format($opt['dimension_price_step'], 2, ',', ' '), '0'), ',') }}{{ !empty($opt['unit']) ? ' ' . $opt['unit'] : '' }}
                                 </span>
                             @endif
                             <input
@@ -149,9 +155,9 @@ $previewNonce     = wp_create_nonce('configurator_preview');
                                 autocomplete="new-password"
                             >
                                 <option value="">— wybierz —</option>
-                                @foreach ($opt['values'] ?? [] as $v)
+                                @foreach (($opt['values'] ?? null) ?: [] as $v)
                                     <option value="{{ $opt['key'] }}::{{ $v['value_key'] }}">
-                                        {{ $v['value_label'] }}@if (!empty($v['value_price_add'])) (+{{ number_format($v['value_price_add'], 2, ',', ' ') }} zł)@endif
+                                        {{ $v['value_label'] }}@if (!empty($v['value_price_add'])) (+{{ $net($v['value_price_add']) }} zł netto)@endif
                                     </option>
                                 @endforeach
                             </select>
@@ -188,10 +194,13 @@ $previewNonce     = wp_create_nonce('configurator_preview');
         {{-- Live cena --}}
         <div class="border-t border-dashed border-primary pt-8 mt-8 mb-6">
             <p>Cena:</p>
-            <p class="price text-h4 !text-primary" x-text="formatPrice(totalPrice)"></p>
+            <p class="price text-h4 !text-primary">
+                <span x-text="formatPrice(totalPrice / {{ $vat }})"></span> <small>netto{{ $unit !== '' ? ' / ' . $unit : '' }}</small>
+                <small class="block text-sm font-normal text-gray-500"><span x-text="formatPrice(totalPrice)"></span> brutto</small>
+            </p>
             <template x-if="totalPriceModifier > 0">
                 <small class="text-sm text-gray-500">
-                    (cena bazowa <span x-text="formatPrice(currentBasePrice)"></span> + dopłaty: <span x-text="formatPrice(totalPriceModifier)"></span>)
+                    (cena bazowa <span x-text="formatPrice(currentBasePrice / {{ $vat }})"></span> + dopłaty: <span x-text="formatPrice(totalPriceModifier / {{ $vat }})"></span> netto)
                 </small>
             </template>
         </div>
